@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffe9ef">
+<meta name="description" content="Un ramo que se abre flor por flor, solo para ti.">
+<title>Para Bee</title>
+
+<!-- Tipografías: Great Vibes (primera línea, manuscrita) + Cormorant Garamond (resto del mensaje) + Nunito (botón) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Great+Vibes&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   🎨 COLORES DE LA PÁGINA (el ramo tiene sus propios colores en el JS)
+   ========================================================= */
+:root{
+  --fondo-1:#fff8fa;      /* rosa casi blanco (centro de la página) */
+  --fondo-2:#ffe9ef;      /* rosa clarito (fondo general) */
+  --fondo-3:#fbd3df;      /* rosa un poco más intenso (bordes) */
+  --tinta:#4a2433;        /* texto principal */
+  --tinta-suave:#8a5a6c;  /* textos secundarios */
+  --rojo:#b0224a;         /* títulos, primera línea del mensaje y corazoncito */
+  --linea:#e2a9bb;        /* adornos y subrayados */
+  --rosa:#f4a9bf;         /* detalles suaves */
+  --rosa-fuerte:#e0608a;  /* botones y foco de los campos */
+}
+[hidden]{display:none !important}
+html{scroll-behavior:smooth}
+
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;overflow-x:clip}
+body{
+  min-height:100vh;min-height:100dvh;
+  font-family:'Nunito',system-ui,sans-serif;
+  color:var(--tinta);
+  /* fondo rosa clarito, con viñeta suave */
+  background:radial-gradient(ellipse at 50% 28%, var(--fondo-1) 0%, var(--fondo-2) 56%, var(--fondo-3) 100%);
+  background-attachment:fixed;
+  position:relative;
+}
+/* manchas de luz cálida muy suaves para dar profundidad */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(60vmax 40vmax at 8% 6%, rgba(255,255,255,.6), transparent 70%),
+    radial-gradient(60vmax 40vmax at 94% 96%, rgba(244,169,191,.32), transparent 70%);
+}
+/* textura de papel (grano muy fino) */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .78 0 0 0 0 .45 0 0 0 0 .56 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* =========================================================
+   DISPOSICIÓN: celular = ramo arriba y texto abajo
+                computador = ramo a la izquierda, texto a la derecha
+   ========================================================= */
+.escena{
+  position:relative;z-index:1;
+  width:100%;max-width:1180px;margin:0 auto;
+  min-height:100vh;min-height:100dvh;
+  padding:clamp(16px,3vw,36px) clamp(16px,4vw,36px) clamp(28px,5vw,48px);
+  display:grid;grid-template-columns:1fr;
+  align-content:center;justify-items:center;
+  gap:clamp(8px,2vw,22px);
+}
+.ramo-caja{
+  width:min(92vw,450px,calc(58vh * .75));
+  width:min(92vw,450px,calc(58dvh * .75));
+}
+.ramo-caja svg{display:block;width:100%;height:auto;overflow:visible;touch-action:manipulation}
+
+.texto{max-width:36rem;text-align:center}
+
+@media (min-width:880px) and (min-aspect-ratio:1/1){
+  .escena{grid-template-columns:1.05fr 1fr;gap:clamp(28px,5vw,84px);align-items:center}
+  .ramo-caja{
+    width:min(46vw,560px,calc(88vh * .75));
+    width:min(46vw,560px,calc(88dvh * .75));
+    justify-self:end;
+  }
+  .texto{text-align:left;justify-self:start}
+  .mensaje{font-size:clamp(1.8rem,2.7vw,2.5rem)}
+  .linea.destacada{font-size:clamp(3.4rem,5.4vw,4.9rem)}
+  .adorno{margin-left:0}
+  .acciones{justify-content:flex-start}
+}
+
+/* =========================================================
+   MENSAJE — cada línea es un <span class="linea"> (ver el HTML)
+   ========================================================= */
+.mensaje{
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-weight:500;font-style:italic;
+  font-size:clamp(1.45rem,6.4vw,2.1rem);
+  line-height:1.22;margin:0;color:var(--tinta);
+}
+.linea{display:block;text-wrap:balance}
+.linea + .linea{margin-top:.28em}
+/* primera línea: manuscrita, grande y roja */
+.linea.destacada{
+  font-family:'Great Vibes','Snell Roundhand',cursive;
+  font-style:normal;font-weight:400;color:var(--rojo);
+  font-size:clamp(2.9rem,14vw,4.1rem);line-height:1.15;
+  margin-bottom:.06em;
+}
+.pal{display:inline-block}   /* el JS envuelve cada palabra para que entren una tras otra */
+
+/* adorno que se dibuja solo debajo del mensaje */
+.adorno{display:block;width:min(220px,58vw);height:auto;margin:clamp(10px,2.4vw,18px) auto 0;overflow:visible}
+.adorno .trazo{fill:none;stroke:#d79ab2;stroke-width:1.3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
+
+/* ---------- botón discreto para repetir la animación ---------- */
+.acciones{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;
+  margin-top:clamp(10px,2.4vw,18px);
+}
+.ir-notas{
+  display:inline-flex;align-items:center;gap:7px;
+  font-weight:600;font-size:.95rem;color:var(--rojo);text-decoration:none;
+  border:1.5px solid rgba(224,96,138,.55);background:rgba(255,255,255,.6);
+  border-radius:999px;padding:11px 18px;min-height:44px;
+  -webkit-tap-highlight-color:transparent;transition:background .2s, transform .2s;
+}
+.ir-notas:hover{background:#fff}
+.ir-notas:active{transform:scale(.97)}
+.ir-notas span{display:inline-block;animation:rebota 1.8s ease-in-out infinite}
+@keyframes rebota{0%,100%{transform:translateY(-1px)}50%{transform:translateY(3px)}}
+.replay{
+  margin-top:0;
+  font-family:'Nunito',system-ui,sans-serif;font-size:.95rem;
+  color:var(--tinta-suave);background:none;border:0;
+  padding:12px 14px;min-height:44px;cursor:pointer;
+  text-decoration:underline;text-decoration-color:var(--linea);text-underline-offset:4px;
+  -webkit-tap-highlight-color:transparent;
+}
+.replay:hover{color:var(--rojo)}
+
+/* =========================================================
+   INICIO DE SESIÓN
+   ========================================================= */
+.login{
+  position:fixed;inset:0;z-index:20;overflow:hidden;
+  display:grid;place-items:center;padding:20px;
+  transition:opacity .55s ease, transform .55s ease;
+}
+.login.sale{opacity:0;transform:scale(1.03);pointer-events:none}
+
+/* corazoncitos que suben despacito detrás de la tarjeta */
+.corazon-flota{
+  position:absolute;bottom:-8vh;color:var(--rosa);opacity:0;pointer-events:none;
+  animation:flota var(--d,14s) linear var(--r,0s) infinite;
+}
+@keyframes flota{
+  0%  {transform:translate(0,0) rotate(0deg);opacity:0}
+  10% {opacity:.55}
+  90% {opacity:.35}
+  100%{transform:translate(var(--dx,20px),-112vh) rotate(40deg);opacity:0}
+}
+
+.login-card{
+  position:relative;width:min(92vw,390px);text-align:center;
+  background:rgba(255,255,255,.7);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border:1.5px solid rgba(240,160,185,.7);border-radius:28px;
+  padding:30px 24px 22px;
+  box-shadow:0 22px 60px rgba(176,34,74,.16), inset 0 1px 0 rgba(255,255,255,.9);
+  animation:aparecer .8s ease both;
+}
+.login-card.error{animation:sacudir .45s ease}
+@keyframes aparecer{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes sacudir{
+  0%,100%{transform:none}
+  20%{transform:translateX(-9px)}40%{transform:translateX(8px)}
+  60%{transform:translateX(-6px)}80%{transform:translateX(4px)}
+}
+.insignia{
+  width:104px;height:104px;margin:-4px auto 6px;border-radius:50%;overflow:hidden;
+  background:linear-gradient(145deg,#fff,#ffd9e4);
+  border:4px solid #fff;
+  box-shadow:0 0 0 2px var(--rosa), 0 10px 22px rgba(176,34,74,.22);
+}
+.insignia img{display:block;width:100%;height:100%;object-fit:cover}
+.login-titulo{
+  font-family:'Great Vibes','Snell Roundhand',cursive;font-weight:400;
+  font-size:3.1rem;line-height:1.1;color:var(--rojo);margin:6px 0 2px;
+}
+.login-sub{margin:0 0 18px;color:var(--tinta-suave);font-size:.98rem}
+.campo{display:block;text-align:left;margin:0 0 14px}
+.campo > span{display:block;font-size:.82rem;font-weight:600;letter-spacing:.04em;color:var(--tinta-suave);margin:0 0 5px 4px}
+.campo input[type=text],.campo input[type=password]{
+  width:100%;font:inherit;font-size:1.05rem;color:var(--tinta);
+  background:#fff;border:1.5px solid #f2bccb;border-radius:14px;
+  padding:13px 14px;min-height:50px;outline:none;
+  transition:border-color .2s, box-shadow .2s;
+}
+.campo input:focus{border-color:var(--rosa-fuerte);box-shadow:0 0 0 4px rgba(224,96,138,.18)}
+.caja-clave{position:relative}
+.caja-clave input{padding-right:52px !important}
+.ojo{
+  position:absolute;right:4px;top:3px;width:46px;height:44px;
+  background:none;border:0;font-size:1.2rem;cursor:pointer;border-radius:12px;
+  -webkit-tap-highlight-color:transparent;
+}
+.recordar{display:flex;align-items:center;gap:8px;margin:2px 4px 16px;font-size:.9rem;color:var(--tinta-suave);cursor:pointer;text-align:left}
+.recordar input{width:18px;height:18px;accent-color:var(--rosa-fuerte)}
+.btn-entrar{
+  width:100%;font:inherit;font-weight:600;font-size:1.08rem;color:#fff;
+  background:linear-gradient(180deg,#ee7fa4,#d9507e);border:0;border-radius:999px;
+  min-height:52px;padding:12px 20px;cursor:pointer;
+  box-shadow:0 6px 0 #b83a64, 0 14px 24px rgba(176,34,74,.25);
+  transition:transform .15s, box-shadow .15s;-webkit-tap-highlight-color:transparent;
+}
+.btn-entrar:active{transform:translateY(4px);box-shadow:0 2px 0 #b83a64, 0 6px 12px rgba(176,34,74,.25)}
+.btn-entrar:disabled{opacity:.85;cursor:default}
+.login-msg{min-height:1.5em;margin:14px 6px 0;font-size:.95rem;color:var(--rojo);font-weight:600}
+.login-pista{display:block;margin-top:4px;font-weight:400;color:var(--tinta-suave)}
+.login-pie{margin:14px 0 0;font-size:.8rem;color:var(--tinta-suave)}
+
+#app.entra{animation:aparecer .7s ease both}
+
+/* =========================================================
+   NOTAS
+   ========================================================= */
+.notas{
+  position:relative;z-index:1;width:100%;max-width:1000px;margin:0 auto;
+  padding:clamp(40px,8vw,84px) clamp(16px,4vw,36px) 70px;
+}
+.notas-titulo{
+  font-family:'Great Vibes','Snell Roundhand',cursive;font-weight:400;
+  font-size:clamp(3rem,12vw,4.6rem);line-height:1.1;color:var(--rojo);text-align:center;margin:0;
+}
+.notas-sub{text-align:center;color:var(--tinta-suave);margin:6px auto 38px;max-width:30rem}
+.bloque{
+  font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;
+  font-size:clamp(1.55rem,6vw,2rem);color:var(--tinta);text-align:center;margin:0 0 28px;
+}
+
+/* aparecer suavemente al hacer scroll */
+.rev{opacity:0;transform:translateY(24px);transition:opacity .7s ease, transform .7s ease}
+.rev.vis{opacity:1;transform:none}
+
+/* --- post-its: notas para Bee --- */
+.post-its{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:42px 24px;justify-items:center;margin-bottom:70px;
+}
+.postit{
+  position:relative;width:100%;max-width:300px;min-height:210px;
+  padding:30px 22px 18px;background:var(--pc,#fff7d6);
+  border-radius:4px 4px 22px 4px;
+  box-shadow:0 8px 0 rgba(120,40,70,.07), 0 14px 24px rgba(120,40,70,.14);
+  transform:rotate(var(--giro,-2deg));transition:transform .25s ease;
+  font-family:'Caveat',cursive;font-size:1.6rem;line-height:1.22;color:var(--tinta);
+}
+.postit:hover{transform:rotate(0deg) translateY(-5px) scale(1.02)}
+.postit::before{ /* cintita adhesiva */
+  content:"";position:absolute;top:-13px;left:50%;width:88px;height:26px;margin-left:-44px;
+  background:rgba(244,169,191,.8);transform:rotate(-4deg);border-radius:3px;
+}
+.postit p{margin:0}
+.postit .firma{display:block;margin-top:12px;text-align:right;font-weight:700;color:var(--rojo)}
+
+/* --- tus notas: cuaderno personal --- */
+.mis-notas{
+  max-width:640px;margin:0 auto;
+  background:rgba(255,255,255,.62);border:1.5px solid rgba(240,160,185,.6);border-radius:26px;
+  padding:clamp(16px,4vw,28px);
+  box-shadow:0 18px 44px rgba(176,34,74,.1);
+}
+.mis-notas label.etiqueta{display:block;font-size:.85rem;font-weight:600;letter-spacing:.04em;color:var(--tinta-suave);margin:0 0 8px 4px}
+.mis-notas textarea{
+  display:block;width:100%;min-height:158px;resize:vertical;
+  font-family:'Caveat',cursive;font-size:1.55rem;line-height:34px;color:var(--tinta);
+  background-color:#fffdfd;
+  background-image:repeating-linear-gradient(transparent 0 33px, rgba(224,96,138,.26) 33px 34px);
+  background-position:0 8px;background-attachment:local;
+  border:1.5px solid #f2bccb;border-radius:16px;padding:8px 16px;outline:none;
+  transition:border-color .2s, box-shadow .2s;
+}
+.mis-notas textarea:focus{border-color:var(--rosa-fuerte);box-shadow:0 0 0 4px rgba(224,96,138,.18)}
+.fila-nota{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.contador{font-size:.85rem;color:var(--tinta-suave)}
+.btn-guardar{
+  font:inherit;font-weight:600;font-size:1rem;color:#fff;
+  background:linear-gradient(180deg,#ee7fa4,#d9507e);border:0;border-radius:999px;
+  min-height:46px;padding:10px 22px;cursor:pointer;
+  box-shadow:0 4px 0 #b83a64;transition:transform .15s, box-shadow .15s, opacity .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-guardar:active{transform:translateY(3px);box-shadow:0 1px 0 #b83a64}
+.btn-guardar:disabled{opacity:.45;cursor:default;box-shadow:0 4px 0 #b83a64}
+.lista{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:14px}
+.nota-guardada{
+  background:#fff;border-radius:14px;padding:14px 16px 6px;border-left:5px solid var(--rosa);
+  box-shadow:0 4px 14px rgba(176,34,74,.1);animation:aparecer .5s ease both;
+}
+.nota-guardada p{margin:0;font-family:'Caveat',cursive;font-size:1.5rem;line-height:1.25;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--tinta)}
+.nota-guardada footer{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.8rem;color:var(--tinta-suave)}
+.borrar{background:none;border:0;color:var(--rojo);font:inherit;font-size:.82rem;text-decoration:underline;cursor:pointer;padding:12px 6px;min-height:44px}
+.vacio{text-align:center;color:var(--tinta-suave);margin:22px 0 0;font-family:'Caveat',cursive;font-size:1.45rem}
+.aviso-guardado{margin:14px 4px 0;font-size:.82rem;color:var(--tinta-suave);text-align:center}
+.pie-notas{text-align:center;margin-top:48px;color:var(--tinta-suave);font-size:.9rem}
+.salir{background:none;border:0;font:inherit;font-size:.9rem;color:var(--tinta-suave);text-decoration:underline;text-decoration-color:var(--linea);text-underline-offset:4px;cursor:pointer;padding:12px 14px;min-height:44px}
+.salir:hover{color:var(--rojo)}
+
+/* =========================================================
+   FONDO SEGÚN LA HORA (lo pone el JS en <html data-momento="...">)
+   ========================================================= */
+html[data-momento="tarde"]{--fondo-1:#fff1ea;--fondo-2:#ffd9dc;--fondo-3:#f6b4c6}
+html[data-momento="noche"]{--fondo-1:#f7dcec;--fondo-2:#e2b6d4;--fondo-3:#c18cba}
+body{transition:background-color .6s}
+
+.saludo-top{
+  position:absolute;top:12px;left:0;right:0;z-index:3;text-align:center;pointer-events:none;
+  font-family:'Caveat',cursive;font-weight:700;font-size:1.6rem;line-height:1.05;color:#8a3258;
+  padding:0 16px;animation:aparecer 1.2s ease .3s both;
+}
+#app{position:relative}
+.saludo-top small{display:block;font-size:1.2rem;font-weight:500;color:#9a5573}
+
+/* estrellitas (solo de noche) */
+.estrellas{position:fixed;inset:0;z-index:0;pointer-events:none;display:none}
+html[data-momento="noche"] .estrellas{display:block}
+.estrellas i{
+  position:absolute;width:var(--z,3px);height:var(--z,3px);border-radius:50%;background:#fff;
+  box-shadow:0 0 6px 1px rgba(255,255,255,.9);opacity:.2;
+  animation:titila var(--d,4s) ease-in-out var(--r,0s) infinite;
+}
+@keyframes titila{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.95;transform:scale(1.15)}}
+
+/* =========================================================
+   PÉTALOS QUE CAEN
+   ========================================================= */
+.petalos{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.petalo{
+  position:absolute;top:-30px;left:var(--x,50%);
+  animation:cae var(--d,12s) linear var(--r,0s) infinite;will-change:transform;
+}
+.petalo.una{animation-iteration-count:1;animation-fill-mode:both}
+.petalo i{
+  display:block;width:var(--w,12px);height:calc(var(--w,12px) * 1.3);
+  background:radial-gradient(ellipse at 30% 30%, var(--c1,#ffd0dd), var(--c2,#f08aa8));
+  border-radius:100% 0 100% 0;opacity:.9;
+  box-shadow:inset -1px -1px 2px rgba(176,34,74,.18);
+  animation:mece var(--m,4s) ease-in-out var(--r,0s) infinite alternate;
+}
+@keyframes cae{
+  0%{transform:translate3d(0,-5vh,0)}
+  100%{transform:translate3d(var(--dx,40px),112vh,0)}
+}
+@keyframes mece{
+  0%{transform:translateX(-18px) rotate(-35deg) rotateX(10deg)}
+  100%{transform:translateX(18px) rotate(55deg) rotateX(70deg)}
+}
+
+/* =========================================================
+   MENSAJE SECRETO (5 toques al ramo)
+   ========================================================= */
+.secreto{
+  position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;
+  background:rgba(120,40,70,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  animation:aparecer .4s ease both;
+}
+.secreto-card{
+  position:relative;width:min(92vw,400px);text-align:center;
+  background:#fffdf9;border-radius:22px;padding:30px 24px 20px;
+  border:2px dashed var(--rosa);box-shadow:0 24px 60px rgba(120,40,70,.3);
+  transform:rotate(-1deg);
+}
+.secreto-t{font-family:'Great Vibes','Snell Roundhand',cursive;font-size:2.4rem;line-height:1.1;color:var(--rojo);margin:0 0 8px}
+.secreto-txt{font-family:'Caveat',cursive;font-size:1.7rem;line-height:1.25;color:var(--tinta);margin:0 0 14px;white-space:pre-wrap}
+.secreto-x{font:inherit;font-weight:600;color:#fff;background:linear-gradient(180deg,#ee7fa4,#d9507e);border:0;border-radius:999px;min-height:44px;padding:8px 24px;cursor:pointer;box-shadow:0 4px 0 #b83a64}
+
+/* =========================================================
+   FRASCO DE NOTITAS
+   ========================================================= */
+.frasco-zona{text-align:center;margin:0 auto 70px;max-width:420px}
+.frasco-btn{
+  display:block;margin:0 auto;background:none;border:0;padding:0;cursor:pointer;width:min(58vw,210px);
+  -webkit-tap-highlight-color:transparent;transition:transform .2s;
+}
+.frasco-btn:hover{transform:translateY(-4px) rotate(-1.5deg)}
+.frasco-btn.agita{animation:agita .6s ease}
+@keyframes agita{
+  0%,100%{transform:none}15%{transform:rotate(-7deg)}35%{transform:rotate(6deg)}
+  55%{transform:rotate(-4deg)}75%{transform:rotate(3deg)}
+}
+.frasco-btn svg{display:block;width:100%;height:auto;overflow:visible}
+.frasco-pista{margin:10px 0 0;color:var(--tinta-suave);font-size:.95rem}
+.papelito{
+  position:relative;margin:22px auto 0;max-width:340px;min-height:110px;
+  background:#fffdf6;padding:24px 22px 18px;border-radius:3px 3px 16px 3px;
+  box-shadow:0 10px 26px rgba(120,40,70,.18);
+  background-image:repeating-linear-gradient(transparent 0 31px, rgba(224,96,138,.2) 31px 32px);
+  font-family:'Caveat',cursive;font-size:1.75rem;line-height:32px;color:var(--tinta);
+  transform-origin:top center;animation:desdobla .7s cubic-bezier(.2,.8,.2,1) both;
+}
+.papelito::before{content:"";position:absolute;top:-11px;left:50%;width:70px;height:22px;margin-left:-35px;background:rgba(244,169,191,.8);transform:rotate(3deg);border-radius:3px}
+@keyframes desdobla{from{opacity:0;transform:scaleY(.05) rotate(-4deg)}to{opacity:1;transform:rotate(-1deg)}}
+
+/* =========================================================
+   SOBRE Y CARTA FINAL
+   ========================================================= */
+.carta-zona{max-width:640px;margin:70px auto 0;text-align:center}
+.sobre{display:block;margin:14px auto 0;width:min(86vw,340px);aspect-ratio:1.5;position:relative;perspective:900px;
+  background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sobre:focus-visible{outline:3px solid var(--rosa-fuerte);outline-offset:6px;border-radius:10px}
+.sobre > span{position:absolute;display:block}
+.sobre-fondo{inset:0;background:#f3b7c8;border-radius:8px;box-shadow:0 16px 34px rgba(176,34,74,.22)}
+.sobre-papel{
+  left:7%;right:7%;top:8%;height:80%;background:#fffdf8;border-radius:4px;
+  box-shadow:0 1px 4px rgba(0,0,0,.12);transition:transform 1s cubic-bezier(.3,.8,.3,1) .45s;
+}
+.sobre-frente{
+  inset:0;border-radius:8px;
+  background:
+    linear-gradient(to bottom right, transparent 49.5%, #f5c3d1 50%) left bottom / 50% 62% no-repeat,
+    linear-gradient(to bottom left,  transparent 49.5%, #f5c3d1 50%) right bottom / 50% 62% no-repeat,
+    linear-gradient(to top, #f8cfda 0 55%, transparent 55%);
+  filter:drop-shadow(0 -1px 1px rgba(176,34,74,.12));
+}
+.sobre-tapa{
+  left:0;right:0;top:0;height:58%;
+  background:linear-gradient(#f1a9bd,#f7c4d1);
+  clip-path:polygon(0 0,100% 0,50% 100%);border-radius:8px 8px 0 0;
+  transform-origin:top center;transition:transform .7s ease, opacity .5s ease .25s, z-index 0s .35s;z-index:3;
+}
+.sello{
+  left:50%;top:44%;width:54px;height:54px;margin:-27px 0 0 -27px;z-index:4;border-radius:50%;
+  display:grid !important;place-items:center;color:#ffd9e2;
+  font-family:'Great Vibes',cursive;font-size:2rem;line-height:1;
+  background:radial-gradient(circle at 35% 30%,#d8436c,#9c1f45);
+  box-shadow:0 3px 8px rgba(120,20,50,.45), inset 0 0 0 3px rgba(255,255,255,.12);
+  transition:opacity .3s;animation:late 2.2s ease-in-out infinite;
+}
+@keyframes late{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+.sobre.abierto .sobre-tapa{transform:rotateX(180deg);z-index:1;opacity:0}
+.sobre.abierto .sobre-papel{transform:translateY(-30%)}
+.sobre.abierto .sello{opacity:0;animation:none}
+.sobre-pista{margin:14px 0 0;color:var(--tinta-suave);font-size:.95rem}
+
+.carta{
+  position:relative;margin:34px auto 0;text-align:left;
+  background:#fffdf8;border-radius:6px 6px 22px 6px;padding:clamp(24px,6vw,44px) clamp(20px,6vw,44px) 30px;
+  background-image:repeating-linear-gradient(transparent 0 35px, rgba(224,96,138,.18) 35px 36px);
+  background-position:0 20px;
+  box-shadow:0 18px 44px rgba(120,40,70,.18);border-left:4px solid rgba(244,169,191,.8);
+  animation:aparecer .9s ease both;
+}
+.carta-para{font-family:'Great Vibes','Snell Roundhand',cursive;font-size:2.5rem;line-height:1.2;color:var(--rojo);margin:0 0 10px}
+.carta p.c{font-family:'Caveat',cursive;font-size:clamp(1.55rem,5.4vw,1.85rem);line-height:36px;color:var(--tinta);margin:0 0 36px;overflow-wrap:anywhere}
+.carta .w{opacity:0;transition:opacity .5s ease}
+.carta .w.on{opacity:1}
+.carta-firma{font-family:'Great Vibes','Snell Roundhand',cursive;font-size:2.3rem;color:var(--rojo);text-align:right;margin:0}
+.carta-firma.w{display:block}
+
+@media (prefers-reduced-motion:reduce){
+  .petalos,.estrellas{display:none !important}
+  .sello,.frasco-btn.agita,.papelito,.carta,.secreto,.saludo-top{animation:none}
+  .sobre-tapa,.sobre-papel{transition:none}
+  .carta .w{opacity:1;transition:none}
+}
+
+/* =========================================================
+   ENTRADA SINCRONIZADA
+   Cada pieza del ramo lleva la clase .surge (aparece con opacidad + escala,
+   y a veces un giro suave) o .fade (solo opacidad). El momento exacto de cada
+   una se programa en el JavaScript (busca "TIEMPOS") mediante las variables
+   --t (retraso), --dur (duración), --s0 (escala inicial) y --r0 (giro inicial).
+   ========================================================= */
+.escena:not(.play) .surge,
+.escena:not(.play) .fade,
+.escena:not(.play) .pal,
+.escena:not(.play) .adorno,
+.escena:not(.play) .acciones{opacity:0}
+
+.surge{transform-box:view-box}
+.play .surge{animation:surge var(--dur,1s) cubic-bezier(.2,.9,.3,1.16) var(--t,0s) backwards}
+.play .fade{animation:fade var(--dur,1s) ease var(--t,0s) backwards}
+.play .pal{animation:palabra 1s cubic-bezier(.2,.8,.2,1) calc(var(--t,0s) + var(--i,0) * .16s) backwards}
+.play .adorno .trazo{animation:trazo 1.7s ease-in-out var(--t,7s) backwards}
+.play .acciones{animation:aparece 1s ease var(--t,11s) backwards}
+
+@keyframes surge{
+  from{opacity:0;transform:scale(var(--s0,.2)) rotate(var(--r0,0deg))}
+  60%{opacity:1}
+}
+@keyframes fade{from{opacity:0}}
+@keyframes palabra{from{opacity:0;transform:translateY(.5em) scale(.97);filter:blur(6px)}}
+@keyframes trazo{from{stroke-dashoffset:1;stroke-opacity:0}12%{stroke-opacity:1}}
+@keyframes aparece{from{opacity:0;visibility:hidden}}
+
+/* destello que aparece cuando una flor termina de abrirse */
+.destello{opacity:0;transform-box:fill-box;transform-origin:center}
+.play .destello{animation:destello 1.5s ease var(--t,0s) backwards}
+@keyframes destello{
+  0%  {opacity:0;transform:scale(.2) rotate(0deg)}
+  35% {opacity:1;transform:scale(1.15) rotate(40deg)}
+  100%{opacity:0;transform:scale(.4) rotate(90deg)}
+}
+
+/* chispas que salen al tocar el ramo */
+.chispa{transform-box:fill-box;transform-origin:center;pointer-events:none;animation:chispa 1.3s ease-out forwards}
+@keyframes chispa{
+  0%  {opacity:0;transform:translate(0,0) scale(.2) rotate(0deg)}
+  18% {opacity:1}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(var(--s,1)) rotate(140deg)}
+}
+
+/* =========================================================
+   MOVIMIENTO CONTINUO (brisa suave, destellos)
+   ========================================================= */
+/* balanceo general de cada tallo + flor: gira alrededor del punto donde se juntan los tallos */
+.balanceo{
+  transform-box:view-box;transform-origin:300px 600px;
+  animation:brisa var(--d,7s) ease-in-out var(--r,0s) infinite alternate;
+}
+@keyframes brisa{
+  from{transform:rotate(calc(var(--a,1deg) * -1))}
+  to  {transform:rotate(var(--a,1deg))}
+}
+/* cabeceo muy leve de cada flor sobre su propio centro */
+.cabeceo{
+  transform-box:view-box;transform-origin:var(--ox,0px) var(--oy,0px);
+  animation:cabeceo var(--d2,5.2s) ease-in-out var(--r2,0s) infinite alternate;
+}
+@keyframes cabeceo{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+
+/* puntas del lazo moviéndose apenas */
+.cola{transform-box:view-box;transform-origin:0 0;animation:cola 6s ease-in-out infinite alternate}
+@keyframes cola{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
+
+/* partículas de luz que suben despacito */
+.mota{
+  transform-box:fill-box;transform-origin:center;opacity:0;
+  animation:subir var(--d,12s) linear var(--r,0s) infinite;
+}
+@keyframes subir{
+  0%  {transform:translate(0,0);opacity:0}
+  15% {opacity:.95}
+  80% {opacity:.55}
+  100%{transform:translate(var(--dx,10px),var(--h,-100px));opacity:0}
+}
+.brillito{
+  transform-box:fill-box;transform-origin:center;opacity:0;
+  animation:titilar var(--d,4s) ease-in-out var(--r,0s) infinite;
+}
+@keyframes titilar{
+  0%,100%{transform:scale(.2) rotate(0deg);opacity:0}
+  50%    {transform:scale(1) rotate(45deg);opacity:1}
+}
+
+/* quien prefiere menos movimiento ve todo ya armado y quieto */
+@media (prefers-reduced-motion:reduce){
+  .balanceo,.cabeceo,.cola,.mota,.brillito{animation:none}
+  .escena .destello{animation:none !important;opacity:0}
+  .escena .surge,.escena .fade,.escena .pal,.escena .adorno,.escena .acciones{opacity:1 !important;animation:none !important}
+  .corazon-flota{display:none}
+  .login-card,.login-card.error{animation:none}
+  .ir-notas span{animation:none}
+  html{scroll-behavior:auto}
+  .rev{opacity:1;transform:none;transition:none}
+  .escena .adorno .trazo{animation:none !important;stroke-dashoffset:0 !important}
+  .brillito{opacity:.7}
+}
+</style>
+</head>
+
+<body>
+
+<!-- =========================================================
+     INICIO DE SESIÓN
+     El usuario y la contraseña se configuran en el JavaScript:
+     busca  CUENTA  (segundo bloque <script>, al final del archivo).
+     ========================================================= -->
+<section class="login" id="login" aria-labelledby="login-titulo">
+  <div class="login-card" id="login-card">
+    <!-- ✏️ EDITA AQUÍ: la foto de perfil va incrustada en el archivo (src="data:image..."); puedes cambiarla por otra ruta, ej. src="foto.jpg" -->
+    <div class="insignia"><img src="data:image/jpeg;base64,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" alt="Foto de perfil"></div>
+    <!-- ✏️ EDITA AQUÍ: título y frase de la pantalla de entrada -->
+    <h1 class="login-titulo" id="login-titulo">Para Bee</h1>
+    <p class="login-sub">Inicia sesión para abrir tu regalo</p>
+
+    <form id="form-login" autocomplete="off" novalidate>
+      <label class="campo">
+        <span>Usuario</span>
+        <input type="text" id="usuario" name="usuario" placeholder="¿Quién eres?"
+               autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text">
+      </label>
+      <label class="campo">
+        <span>Contraseña</span>
+        <div class="caja-clave">
+          <input type="password" id="clave" name="clave" placeholder="La secreta"
+                 autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <button class="ojo" id="ojo" type="button" aria-label="Mostrar contraseña">ver</button>
+        </div>
+      </label>
+      <label class="recordar">
+        <input type="checkbox" id="recordar"> Recordarme en este dispositivo
+      </label>
+      <button class="btn-entrar" id="btn-entrar" type="submit">Entrar</button>
+      <p class="login-msg" id="login-msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<!-- =========================================================
+     EL REGALO (se muestra al iniciar sesión)
+     ========================================================= -->
+<div id="app" hidden>
+
+<!-- saludo según la hora (se escribe solo) y capas decorativas -->
+<p class="saludo-top" id="saludo"></p>
+<div class="estrellas" id="estrellas" aria-hidden="true"></div>
+<div class="petalos" id="petalos" aria-hidden="true"></div>
+
+<main class="escena" id="escena">
+
+  <!-- =======================================================
+       EL RAMO (se dibuja y se anima con el JavaScript de abajo)
+       ¡Tócalo! suelta unas chispas doradas.
+       ======================================================= -->
+  <div class="ramo-caja">
+    <svg id="ramo" viewBox="0 0 600 800" role="img"
+         aria-label="Ramo de rosas rojas, rosas rosadas y lirios, envuelto en papel kraft con un lazo guinda">
+      <defs>
+        <filter id="desenfoque" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="6"/></filter>
+        <!-- el resto de degradados y recortes se crean en el JavaScript -->
+      </defs>
+
+      <g id="luz-fondo"></g>
+      <g id="particulas-atras" aria-hidden="true"></g>
+      <g id="papel-trasero"></g>
+      <g id="follaje"></g>
+      <g id="flores"></g>
+      <g id="papel-frontal"></g>
+      <g id="lazo"></g>
+      <g id="particulas-frente" aria-hidden="true"></g>
+      <g id="chispas" aria-hidden="true"></g>
+    </svg>
+  </div>
+
+  <!-- =======================================================
+       MENSAJE — aparece línea por línea mientras el ramo cobra vida
+       ======================================================= -->
+  <section class="texto">
+
+    <!-- ✏️ EDITA AQUÍ: el mensaje. Cada <span class="linea"> es una línea.
+         · Puedes cambiar el texto, quitar líneas o agregar más (copia un <span> completo).
+         · La clase "destacada" la pone manuscrita, grande y en rojo; quítala si no la quieres.
+         · El momento en que aparece cada línea se cambia en el JavaScript:
+           busca  T.lineas  (un número de segundos por línea, en el mismo orden). -->
+    <h1 class="mensaje" id="mensaje">
+      <span class="linea destacada">Te quiero tanto</span>
+      <span class="linea">y estas flores se marchitarán</span>
+      <span class="linea">cuando yo te deje de querer</span>
+    </h1>
+
+    <!-- adorno: se dibuja solo cuando termina la última línea -->
+    <svg class="adorno" id="adorno" viewBox="0 0 220 30" aria-hidden="true">
+      <path class="trazo" pathLength="1" d="M6 16 C30 4 52 26 78 14 S100 12 104 15"/>
+      <path class="trazo" pathLength="1" d="M214 16 C190 4 168 26 142 14 S120 12 116 15"/>
+      <path class="fade" id="corazon" d="M110 22 C103 16 103 10.5 107 10 C109 9.7 110 11.4 110 12.4 C110 11.4 111 9.7 113 10 C117 10.5 117 16 110 22Z" fill="#b0224a"/>
+    </svg>
+
+    <!-- botones que aparecen al terminar la animación
+         ✏️ EDITA AQUÍ: sus textos -->
+    <div class="acciones" id="acciones">
+      <a class="ir-notas" href="#notas">Ver mis notas</a>
+      <button class="replay" id="replay" type="button">volver a ver</button>
+    </div>
+
+  </section>
+</main>
+
+<!-- =========================================================
+     NOTAS
+     ========================================================= -->
+<section class="notas" id="notas" aria-labelledby="notas-titulo">
+  <h2 class="notas-titulo rev" id="notas-titulo">Notas</h2>
+  <!-- ✏️ EDITA AQUÍ: frase bajo el título -->
+  <p class="notas-sub rev">Unas cositas que quise dejarte aquí, y un espacio para que tú también escribas.</p>
+
+  <!-- ─────────── NOTAS PARA BEE (post-its) ───────────
+       Se dibujan solas desde la lista NOTAS_PARA_ELLA, en el JavaScript (segundo <script>).
+       Para poner, cambiar o quitar notas, edita esa lista, no este bloque. -->
+  <h3 class="bloque rev">Para ti</h3>
+  <div class="post-its" id="post-its"></div>
+
+  <!-- ─────────── FRASCO DE NOTITAS ───────────
+       Las frases están en el JavaScript, en la lista FRASCO. -->
+  <h3 class="bloque rev">notifrasco 👻</h3>
+  <div class="frasco-zona rev">
+    <button class="frasco-btn" id="frasco" type="button" aria-label="Sacar una notita del frasco">
+      <svg viewBox="0 0 200 250" aria-hidden="true">
+        <defs>
+          <linearGradient id="vidrio" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#ffe9ef" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></linearGradient>
+        </defs>
+        <ellipse cx="100" cy="238" rx="64" ry="8" fill="rgba(120,40,70,.14)"/>
+        <!-- papelitos dentro -->
+        <g>
+          <rect x="52" y="150" width="46" height="16" rx="3" fill="#ffe3ec" transform="rotate(-14 75 158)"/>
+          <rect x="98" y="140" width="50" height="16" rx="3" fill="#fff3c4" transform="rotate(10 123 148)"/>
+          <rect x="60" y="174" width="52" height="16" rx="3" fill="#e9f5e3" transform="rotate(8 86 182)"/>
+          <rect x="104" y="172" width="44" height="16" rx="3" fill="#f6d5e4" transform="rotate(-9 126 180)"/>
+          <rect x="56" y="198" width="50" height="16" rx="3" fill="#e6f0ff" transform="rotate(-5 81 206)"/>
+          <rect x="100" y="196" width="48" height="16" rx="3" fill="#ffe3ec" transform="rotate(12 124 204)"/>
+          <rect x="70" y="128" width="44" height="16" rx="3" fill="#f1e6ff" transform="rotate(-18 92 136)"/>
+          <rect x="84" y="210" width="44" height="14" rx="3" fill="#fff3c4" transform="rotate(4 106 217)"/>
+        </g>
+        <!-- frasco -->
+        <path d="M52 64 Q40 76 40 100 L40 206 Q40 232 66 232 L134 232 Q160 232 160 206 L160 100 Q160 76 148 64 Z" fill="url(#vidrio)" stroke="#e2a9bb" stroke-width="3"/>
+        <path d="M54 96 L54 200" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <!-- tapa -->
+        <rect x="46" y="42" width="108" height="26" rx="8" fill="#e0608a"/>
+        <rect x="46" y="42" width="108" height="10" rx="5" fill="#ee86a7"/>
+        <path d="M58 68 Q100 86 142 68" fill="none" stroke="#b0224a" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+        <!-- moñito -->
+        <path d="M100 66 L82 56 L82 76 Z M100 66 L118 56 L118 76 Z" fill="#b0224a"/>
+        <circle cx="100" cy="66" r="5" fill="#8f1a3c"/>
+      </svg>
+    </button>
+    <p class="frasco-pista" id="frasco-pista">Toca el frasco para sacar una notita</p>
+    <div id="papelito-zona" aria-live="polite"></div>
+  </div>
+
+  <!-- ─────────── TUS NOTAS (las escribe ella, se guardan en su dispositivo) ─────────── -->
+  <h3 class="bloque rev">Tus notas</h3>
+  <div class="mis-notas rev">
+    <form id="form-nota">
+      <label class="etiqueta" for="texto-nota">Escribe lo que quieras guardar</label>
+      <textarea id="texto-nota" maxlength="600" placeholder="Un deseo, un plan, algo que no quieras olvidar…"></textarea>
+      <div class="fila-nota">
+        <span class="contador" id="contador">0 / 600</span>
+        <button class="btn-guardar" id="btn-guardar" type="submit" disabled>Guardar nota</button>
+      </div>
+    </form>
+    <p class="aviso-guardado" id="aviso-guardado">bee, las notas se quedarán guardadas aquí</p>
+    <p class="vacio" id="vacio">Aún no hay notas. Escribe la primera.</p>
+    <ul class="lista" id="lista-notas"></ul>
+  </div>
+
+  <!-- ─────────── CARTA FINAL ───────────
+       El texto de la carta está en el JavaScript, en la constante CARTA. -->
+  <div class="carta-zona">
+    <h3 class="bloque rev">Una carta para ti</h3>
+    <div class="rev">
+      <button class="sobre" id="sobre" type="button" aria-label="Abrir el sobre">
+        <span class="sobre-fondo"></span>
+        <span class="sobre-papel"></span>
+        <span class="sobre-frente"></span>
+        <span class="sobre-tapa"></span>
+        <span class="sello">B</span>
+      </button>
+      <p class="sobre-pista" id="sobre-pista">Toca el sobre para abrirlo</p>
+    </div>
+    <article class="carta" id="carta" hidden aria-live="polite"></article>
+  </div>
+
+  <p class="pie-notas">
+    yo escuché que dijiste astronomía y no gastronomía JAJAJAJAJAJA<br>
+    <button class="salir" id="salir" type="button">cerrar sesión</button>
+  </p>
+</section>
+
+<!-- mensaje secreto: se abre al tocar 5 veces el ramo -->
+<div class="secreto" id="secreto" hidden role="dialog" aria-modal="true" aria-labelledby="secreto-t">
+  <div class="secreto-card">
+    <p class="secreto-t" id="secreto-t">Mensaje secreto</p>
+    <p class="secreto-txt" id="secreto-txt"></p>
+    <button class="secreto-x" id="secreto-x" type="button">cerrar</button>
+  </div>
+</div>
+
+</div><!-- /#app -->
+
+<script>
+/* =========================================================
+   DIBUJO Y ANIMACIÓN DEL RAMO
+   Todo se genera aquí con capas de SVG: cada pétalo lleva
+   degradado, sombra proyectada, borde, reflejo y venas.
+   ========================================================= */
+(function(){
+'use strict';
+
+/* =========================================================
+   ⏱ TIEMPOS — la "partitura" de la animación (en segundos desde que carga)
+   Cambia estos números para acelerar, frenar o reordenar todo.
+   ========================================================= */
+var T = {
+  papel:       0.3,   /* sube el papel de seda y el kraft (la base del ramo)      */
+  hojas:       1.0,   /* aparece la primera hoja; las demás, cada 0.16 s           */
+  primeraFlor: 2.5,   /* la primera flor empieza a abrirse (su tallo crece antes)  */
+  entreFlores: 0.42,  /* segundos entre una flor y la siguiente                    */
+  relleno:     4.2,   /* florcitas blancas y ramitas de relleno                    */
+  lazo:        7.8,   /* el lazo se ata al final                                   */
+  particulas:  8.2,   /* destellos y motas de luz                                  */
+  lineas:     [1.1, 4.0, 6.9],  /* cuándo entra cada línea del mensaje            */
+  replay:      11.2   /* cuándo aparece el botón "volver a ver"                    */
+};
+
+/* 🎲 SEMILLA: cambia este número y el ramo se acomoda distinto (pétalos, hojas, motitas) */
+var SEMILLA = 20261211;
+
+var NS  = 'http://www.w3.org/2000/svg';
+var svg = document.getElementById('ramo');
+var defs = svg.querySelector('defs');
+
+/* ---------- utilidades ---------- */
+function el(tag, attrs, padre){
+  var e = document.createElementNS(NS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (padre) padre.appendChild(e);
+  return e;
+}
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+var rnd = mulberry32(SEMILLA);
+function rango(a, b){ return a + (b - a) * rnd(); }
+function f(v){ return Math.round(v * 100) / 100; }
+function num(){ return Array.prototype.map.call(arguments, function(v){ return Math.round(v * 10) / 10; }).join(' '); }
+
+/* ---------- atributos de entrada ----------
+   surge(): aparece creciendo desde un punto (opacidad + escala + giro suave opcional)
+            t = retraso, dur = duración, s0 = escala inicial, ox/oy = punto desde el que crece
+            (si no se indica, crece desde el (0,0) local, o sea, el centro de la flor),
+            r0 = giro inicial en grados
+   fade():  aparece solo con opacidad                                                         */
+function surge(t, dur, s0, ox, oy, r0){
+  var s = '--t:' + f(t) + 's;--dur:' + f(dur) + 's;--s0:' + s0;
+  if (r0 !== undefined) s += ';--r0:' + f(r0) + 'deg';
+  if (ox !== undefined) s += ';transform-origin:' + ox + 'px ' + oy + 'px';
+  return {'class':'surge', style:s};
+}
+function fade(t, dur){
+  return {'class':'fade', style:'--t:' + f(t) + 's;--dur:' + f(dur) + 's'};
+}
+function mezcla(a, b){ for (var k in b) a[k] = b[k]; return a; }
+function aplica(e, attrs){ for (var k in attrs) e.setAttribute(k, attrs[k]); }
+
+function gradLineal(id, stops, x1, y1, x2, y2){
+  var g = el('linearGradient', {
+    id: id,
+    x1: x1 === undefined ? 0 : x1, y1: y1 === undefined ? 1 : y1,
+    x2: x2 === undefined ? 0 : x2, y2: y2 === undefined ? 0 : y2
+  }, defs);
+  stops.forEach(function(s){
+    el('stop', {offset: s[0], 'stop-color': s[1], 'stop-opacity': s[2] === undefined ? 1 : s[2]}, g);
+  });
+}
+function gradRadial(id, stops){
+  var g = el('radialGradient', {id: id, cx: .5, cy: .5, r: .5}, defs);
+  stops.forEach(function(s){
+    el('stop', {offset: s[0], 'stop-color': s[1], 'stop-opacity': s[2] === undefined ? 1 : s[2]}, g);
+  });
+}
+
+/* destello de estrella que aparece cuando una flor termina de abrir */
+function destello(padre, x, y, s, t){
+  var gd = el('g', {transform:'translate(' + f(x) + ' ' + f(y) + ') scale(' + f(s) + ')'}, padre);
+  el('path', {'class':'destello', d:'M0 -1 Q.12 -.12 1 0 Q.12 .12 0 1 Q-.12 .12 -1 0 Q-.12 -.12 0 -1Z',
+              fill:'#fff8dc', stroke:'#f0cf86', 'stroke-width':.07, style:'--t:' + f(t) + 's'}, gd);
+}
+
+/* =========================================================
+   🎨 PALETAS DE LAS FLORES
+   Cada rosa tiene 5 capas de pétalos: [color en la base, color en la punta].
+   Las capas internas son más oscuras (sombra natural del centro).
+   ========================================================= */
+var ROSAS = {
+  roja: {
+    capas: [['#6a0a1a','#e0344a'],['#600918','#d02a42'],['#550817','#bf2139'],['#470613','#aa1a35'],['#380410','#8f1129']],
+    nucleo:'#2a030a', brillo:'#ff9fae', vena:'#3a040f', sombra:'#2a0209'
+  },
+  rosada: {
+    capas: [['#dd84a0','#fee3ea'],['#d6779a','#fccddb'],['#cc6a90','#f7b9cd'],['#bf5c82','#f0a3bb'],['#ae4d75','#e48dab']],
+    nucleo:'#9c3a64', brillo:'#fff7f9', vena:'#a24566', sombra:'#6b1f3b'
+  }
+};
+/* Lirios: gradiente desde la garganta verdosa hasta la punta de color */
+var LIRIOS = {
+  rosado:    { g:[[0,'#cfe07c'],[.14,'#fff8df'],[.5,'#fdebf1'],[1,'#f0a6bf']], borde:'#cf7a99', pinta:'#b23f68', anter:'#a8481a' },
+  melocoton: { g:[[0,'#dfd878'],[.14,'#fff4d8'],[.5,'#ffdcc2'],[1,'#f2976f']], borde:'#d98a62', pinta:'#c0502e', anter:'#8f3a14' }
+};
+
+/* ---------- degradados ---------- */
+Object.keys(ROSAS).forEach(function(n){
+  var P = ROSAS[n];
+  P.capas.forEach(function(c, i){ gradLineal('g-' + n + '-' + i, [[0, c[0]], [1, c[1]]]); });
+  /* sombra suave bajo la rosa y sombra "de copa" en su interior */
+  gradRadial('g-sombra-' + n, [[0, P.sombra, .32],[.7, P.sombra, .18],[1, P.sombra, 0]]);
+  gradRadial('g-copa-' + n,   [[0, P.sombra, .36],[.6, P.sombra, .18],[1, P.sombra, 0]]);
+});
+Object.keys(LIRIOS).forEach(function(n){ gradLineal('g-lirio-' + n, LIRIOS[n].g); });
+gradRadial('g-sombra-lirio', [[0,'#5a2a25',.26],[.65,'#5a2a25',.12],[1,'#5a2a25',0]]);
+gradLineal('g-lirio-brillo', [[0,'#ffffff',0],[.55,'#ffffff',0],[1,'#ffffff',.45]]);
+gradLineal('g-hoja',  [[0,'#2b5d34'],[.47,'#3f7d44'],[.53,'#52944d'],[1,'#8bbb66']], 0,0,1,0);
+gradLineal('g-euc',   [[0,'#6f9a86'],[1,'#b4d0bf']], 0,1,0,0);
+gradRadial('g-brillo',   [[0,'#ffffff',.34],[1,'#ffffff',0]]);
+gradRadial('g-garganta', [[0,'#c9de6a',.95],[.6,'#e8ef9e',.45],[1,'#fff8df',0]]);
+gradRadial('g-mota',     [[0,'#fff3c4',1],[.5,'#ffe08f',.55],[1,'#ffd27a',0]]);
+gradRadial('g-luz',      [[0,'#fffafb',.95],[1,'#fffafb',0]]);
+gradLineal('g-kraftA', [[0,'#dcb985'],[.5,'#c4955e'],[1,'#b18049']], 0,0,1,1);
+gradLineal('g-kraftB', [[0,'#e8cb9b'],[.5,'#d3a870'],[1,'#bd9060']], 0,0,1,1);
+gradLineal('g-tisu',   [[0,'#fff7e8'],[1,'#ecd3bd']], 0,0,0,1);
+gradLineal('g-tisuRosa',[[0,'#fff4f2'],[1,'#f2d0d3']], 0,0,0,1);
+gradLineal('g-cinta',  [[0,'#b13048'],[.5,'#841a31'],[1,'#a02a42']], 0,0,1,1);
+/* sombreado del cono: más oscuro en los bordes y más claro al centro (volumen) */
+gradLineal('g-cilindro', [[0,'#2e1606',.42],[.2,'#2e1606',.08],[.5,'#fff3d0',.14],[.8,'#2e1606',.1],[1,'#2e1606',.44]], 0,0,1,0);
+gradLineal('g-bordeSombra', [[0,'#241003',.5],[1,'#241003',0]], 0,0,0,1);
+
+/* =========================================================
+   ROSA — pétalos redondeados en capas que giran hacia el centro
+   Al abrirse: primero el corazón, luego las capas de adentro hacia afuera,
+   y cada pétalo se despliega con un giro suave.
+   t0 = segundo en que empieza a abrirse esta rosa
+   ========================================================= */
+function pPetalo(len, w){
+  return 'M0 0 C' + num(-w*.5,-len*.08,-w*1.15,-len*.5,-w*.8,-len*.86) +
+         ' C' + num(-w*.55,-len*1.06,-w*.18,-len*1.08,0,-len*1.04) +
+         ' C' + num(w*.18,-len*1.08,w*.55,-len*1.06,w*.8,-len*.86) +
+         ' C' + num(w*1.15,-len*.5,w*.5,-len*.08,0,0) + 'Z';
+}
+function pBorde(len, w){
+  return 'M' + num(-w*.8,-len*.86) +
+         ' C' + num(-w*.55,-len*1.06,-w*.18,-len*1.08,0,-len*1.04) +
+         ' C' + num(w*.18,-len*1.08,w*.55,-len*1.06,w*.8,-len*.86);
+}
+/* labio: media luna clara en el borde superior del pétalo (el borde que se curva hacia afuera) */
+function pLabio(len, w){
+  return 'M' + num(-w*.8,-len*.86) +
+         ' C' + num(-w*.55,-len*1.06,-w*.18,-len*1.08,0,-len*1.04) +
+         ' C' + num(w*.18,-len*1.08,w*.55,-len*1.06,w*.8,-len*.86) +
+         ' C' + num(w*.55,-len*.94,w*.2,-len*.97,0,-len*.95) +
+         ' C' + num(-w*.2,-len*.97,-w*.55,-len*.94,-w*.8,-len*.86) + 'Z';
+}
+
+function crearRosa(padre, cx, cy, r, tipo, incl, t0){
+  var P = ROSAS[tipo];
+  var g = el('g', {transform: 'translate(' + cx + ' ' + cy + ') rotate(' + incl + ') scale(1 .95)'}, padre);
+
+  /* sombra suave bajo la flor */
+  el('ellipse', mezcla({cx:0, cy:r*.1, rx:r*1.08, ry:r*1.05, fill:'url(#g-sombra-' + tipo + ')'}, fade(t0 + .4, 1)), g);
+
+  /* 5 capas, de afuera hacia adentro (las de adentro entran primero) */
+  var capas = [
+    {n:7, len:r*1.0,  w:r*.50},
+    {n:6, len:r*.86,  w:r*.46},
+    {n:6, len:r*.72,  w:r*.42},
+    {n:5, len:r*.57,  w:r*.37},
+    {n:4, len:r*.42,  w:r*.32}
+  ];
+  capas.forEach(function(c, i){
+    var tl = t0 + (capas.length - 1 - i) * .22;
+    if (i === 3){
+      /* sombra "de copa": oscurece el interior para dar profundidad */
+      el('circle', mezcla({r:r*.44, fill:'url(#g-copa-' + tipo + ')'}, fade(t0 + .2, .9)), g);
+    }
+    var cg = el('g', {}, g);
+    var base = rnd() * 360;
+    for (var k = 0; k < c.n; k++){
+      var ang = base + k * 360 / c.n + rango(-9, 9);
+      var len = c.len * rango(.93, 1.06);
+      var w   = c.w   * rango(.92, 1.08);
+      var d   = pPetalo(len, w);
+
+      /* cada pétalo se despliega con un pequeño retraso y un giro suave */
+      var pw = el('g', surge(tl + k * .05, .8, .15, undefined, undefined, -14 + rango(-6, 6)), cg);
+
+      /* sombra proyectada hacia abajo-derecha (luz desde arriba-izquierda) */
+      var sg = el('g', {transform: 'translate(1.3 2.6) rotate(' + f(ang) + ')'}, pw);
+      el('path', {d:d, fill:P.sombra, 'fill-opacity':.3}, sg);
+
+      var pg = el('g', {transform: 'rotate(' + f(ang) + ')'}, pw);
+      el('path', {d:d, fill:'url(#g-' + tipo + '-' + i + ')', stroke:P.vena, 'stroke-opacity':.42,
+                  'stroke-width':.8, 'stroke-linejoin':'round'}, pg);
+      /* variación de tono: algunos pétalos un poco más oscuros */
+      if (rnd() < .5) el('path', {d:d, fill:P.sombra, 'fill-opacity':f(rango(.04, .14))}, pg);
+      /* labio claro + reflejo fino en el borde */
+      el('path', {d:pLabio(len, w), fill:P.brillo, 'fill-opacity':f(rango(.2, .38))}, pg);
+      el('path', {d:pBorde(len, w), fill:'none', stroke:P.brillo, 'stroke-width':f(rango(1, 1.8)),
+                  'stroke-linecap':'round', 'stroke-opacity':f(rango(.5, .85))}, pg);
+      /* vena central */
+      el('path', {d:'M0 ' + f(-len*.1) + ' Q' + num(0, -len*.5, 0, -len*.88),
+                  fill:'none', stroke:P.vena, 'stroke-opacity':.14, 'stroke-width':.8}, pg);
+    }
+  });
+
+  /* corazón: pétalos enroscados en media luna (es lo primero que aparece) */
+  var nucleo = el('g', surge(t0, .85, .1), g);
+  el('circle', {r:r*.06, fill:P.nucleo}, nucleo);
+  for (var j = 0; j < 4; j++){
+    var rho = r * (.21 - j * .04);
+    var cj = el('g', {transform: 'rotate(' + f(j*105 + rango(0, 25)) + ') translate(0 ' + f(-r*.015*j) + ')'}, nucleo);
+    var dC = 'M' + f(-rho) + ' 0 A' + f(rho) + ' ' + f(rho) + ' 0 0 1 ' + f(rho) + ' 0 A' + f(rho) + ' ' + f(rho*.58) + ' 0 0 0 ' + f(-rho) + ' 0Z';
+    /* las medias lunas de afuera son más claras que las de adentro: así el centro se lee como un capullo enrollado, no como un hueco */
+    el('path', {d:dC, fill:'url(#g-' + tipo + '-' + (j < 2 ? 2 : 3) + ')', stroke:P.vena, 'stroke-opacity':.55, 'stroke-width':.8, 'stroke-linejoin':'round'}, cj);
+    el('path', {d:'M' + f(-rho*.92) + ' ' + f(-rho*.1) + ' A' + f(rho*.95) + ' ' + f(rho*.95) + ' 0 0 1 ' + f(rho*.92) + ' ' + f(-rho*.1),
+                fill:'none', stroke:P.brillo, 'stroke-opacity':.4, 'stroke-width':.9, 'stroke-linecap':'round'}, cj);
+  }
+
+  /* brillo general (luz desde arriba-izquierda) y destello final */
+  el('ellipse', mezcla({cx:-r*.2, cy:-r*.22, rx:r*.6, ry:r*.5, fill:'url(#g-brillo)'}, fade(t0 + 1.3, 1.2)), g);
+  destello(g, -r*.3, -r*.38, Math.max(8, r*.14), t0 + 1.7);
+}
+
+/* =========================================================
+   LIRIO — 6 pétalos alargados y curvados, pintitas, estambres
+   Al abrirse: primero los 3 pétalos de afuera, luego los 3 de adentro,
+   la garganta verdosa y al final los estambres.
+   ========================================================= */
+function pLirio(len, w, c){
+  return 'M0 0 C' + num(-.6*w,-.12*len,-1.25*w+.4*c,-.42*len,-.85*w+.7*c,-.68*len) +
+         ' C' + num(-.5*w+c,-.86*len,-.1*w+c,-.96*len,c,-len) +
+         ' C' + num(.1*w+c,-.96*len,.5*w+c,-.86*len,.85*w+.7*c,-.68*len) +
+         ' C' + num(1.25*w+.4*c,-.42*len,.6*w,-.12*len,0,0) + 'Z';
+}
+
+function crearLirio(padre, cx, cy, r, rot, variante, t0){
+  var P = LIRIOS[variante];
+  var g = el('g', {transform: 'translate(' + cx + ' ' + cy + ') rotate(' + rot + ') scale(1 .96)'}, padre);
+
+  el('ellipse', mezcla({cx:0, cy:r*.1, rx:r*1.0, ry:r*.95, fill:'url(#g-sombra-lirio)'}, fade(t0 + .3, 1)), g);
+
+  function petalo(ang, len, w, c, pintas, tp){
+    var d = pLirio(len, w, c);
+    var pw = el('g', surge(tp, .95, .08, undefined, undefined, rango(-10, 10)), g);   /* envoltorio que anima el pétalo completo */
+
+    var sg = el('g', {transform: 'translate(1.4 2.8) rotate(' + f(ang) + ')'}, pw);
+    el('path', {d:d, fill:'#5a2a25', 'fill-opacity':.26}, sg);
+
+    var pg = el('g', {transform: 'rotate(' + f(ang) + ')'}, pw);
+    el('path', {d:d, fill:'url(#g-lirio-' + variante + ')', stroke:P.borde, 'stroke-width':1, 'stroke-linejoin':'round'}, pg);
+    /* punta más clara, como si el pétalo se curvara hacia afuera */
+    el('path', {d:d, fill:'url(#g-lirio-brillo)'}, pg);
+    /* nervadura central: valle suave + surco + reflejo */
+    var mid = 'M0 ' + f(-len*.04) + ' Q' + num(c*.4, -len*.5, c*.95, -len*.94);
+    el('path', {d:mid, fill:'none', stroke:P.borde, 'stroke-opacity':.16, 'stroke-width':4.5, 'stroke-linecap':'round'}, pg);
+    el('path', {d:mid, fill:'none', stroke:P.borde, 'stroke-opacity':.5, 'stroke-width':1.3, 'stroke-linecap':'round'}, pg);
+    el('path', {d:mid, transform:'translate(1.3 0)', fill:'none', stroke:'#fff', 'stroke-opacity':.55,
+                'stroke-width':1, 'stroke-linecap':'round'}, pg);
+    /* venas laterales */
+    [-1, 1].forEach(function(s){
+      el('path', {d:'M0 ' + f(-len*.05) + ' Q' + num(s*w*.38 + c*.3, -len*.5, s*w*.2 + c*.9, -len*.9),
+                  fill:'none', stroke:P.borde, 'stroke-opacity':.22, 'stroke-width':.8}, pg);
+    });
+    /* pintitas características del lirio */
+    for (var i = 0; i < pintas; i++){
+      var t = rango(.1, .58);
+      var x = c * t * t + (rnd() * 2 - 1) * w * .4 * (1 - t * .55);
+      el('ellipse', {cx:f(x), cy:f(-len*t), rx:f(rango(.7, 1.6)), ry:f(rango(.6, 1.2)),
+                     fill:P.pinta, 'fill-opacity':f(rango(.45, .85))}, pg);
+    }
+  }
+
+  var base = rango(0, 30);
+  /* 3 pétalos exteriores */
+  for (var k = 0; k < 3; k++){
+    petalo(base + k*120 + rango(-6, 6), r*rango(.97, 1.03), r*.33, (k % 2 ? -1 : 1) * r*rango(.05, .1), 10, t0 + k*.14);
+  }
+  /* 3 pétalos interiores (más anchos) por encima */
+  for (var j = 0; j < 3; j++){
+    petalo(base + 60 + j*120 + rango(-6, 6), r*rango(.9, .96), r*.43, (j % 2 ? 1 : -1) * r*rango(.05, .1), 14, t0 + .5 + j*.14);
+  }
+
+  /* garganta verdosa */
+  el('circle', mezcla({r:r*.24, fill:'url(#g-garganta)'}, fade(t0 + .75, .9)), g);
+
+  /* estambres y pistilo: salen del centro al final */
+  var est = el('g', surge(t0 + 1.0, 1.0, .05), g);
+  var rotB = rango(0, 60);
+  for (var s = 0; s < 6; s++){
+    var a = (rotB + s*60 + rango(-8, 8)) * Math.PI / 180;
+    var L = r * rango(.5, .62);
+    var dx = Math.sin(a) * L, dy = -Math.cos(a) * L;
+    var nx = -dy * .18, ny = dx * .18;
+    var qx = dx*.5 + nx, qy = dy*.5 + ny;
+    var dd = 'M0 0 Q' + num(qx, qy, dx, dy);
+    el('path', {d:dd, transform:'translate(1 2)', fill:'none', stroke:'#7a3b4d', 'stroke-opacity':.25,
+                'stroke-width':1.5, 'stroke-linecap':'round'}, est);
+    el('path', {d:dd, fill:'none', stroke:'#efe8c8', 'stroke-width':1.6, 'stroke-linecap':'round'}, est);
+    var angA = Math.atan2(dy - qy, dx - qx) * 180 / Math.PI;
+    var tr = 'rotate(' + f(angA) + ' ' + f(dx) + ' ' + f(dy) + ')';
+    el('ellipse', {cx:f(dx), cy:f(dy), rx:f(r*.085), ry:f(r*.03), transform:tr, fill:P.anter, stroke:'#5b2209', 'stroke-width':.5}, est);
+    el('ellipse', {cx:f(dx - .6), cy:f(dy - .7), rx:f(r*.05), ry:f(r*.011), transform:tr, fill:'#e8913f', 'fill-opacity':.8}, est);
+  }
+  /* pistilo (más largo, con estigma de 3 lóbulos) */
+  var pa = rango(-25, 25) * Math.PI / 180, PL = r * .7;
+  var px = Math.sin(pa) * PL, py = -Math.cos(pa) * PL;
+  var pd = 'M0 0 Q' + num(px*.45 + 3, py*.5, px, py);
+  el('path', {d:pd, fill:'none', stroke:'#cddc9a', 'stroke-width':2.4, 'stroke-linecap':'round'}, est);
+  [-1, 0, 1].forEach(function(o){
+    el('circle', {cx:f(px + o*2.6), cy:f(py - Math.abs(o)*-1.2 - 1), r:2.1, fill:'#9fbf5a', stroke:'#5e7d2f', 'stroke-width':.5}, est);
+  });
+
+  destello(g, r*.34, -r*.4, Math.max(8, r*.13), t0 + 1.8);
+}
+
+/* =========================================================
+   CAPULLO DE LIRIO — pétalos aún cerrados, vistos de lado
+   (x, y) = base del capullo, ang = inclinación en grados (0 = vertical)
+   ========================================================= */
+function crearCapullo(padre, x, y, largo, ang, variante, t0){
+  var P = LIRIOS[variante];
+  var w = largo * .2;
+  var wr = el('g', surge(t0, 1.1, .05, x, y), padre);            /* crece desde su base */
+  var g = el('g', {transform: 'translate(' + x + ' ' + y + ') rotate(' + ang + ')'}, wr);
+
+  var d = 'M0 0 C' + num(-w*1.5,-largo*.2,-w*1.2,-largo*.64,0,-largo) + ' C' + num(w*1.2,-largo*.64,w*1.5,-largo*.2,0,0) + 'Z';
+  el('path', {d:d, transform:'translate(1.6 2.6)', fill:'#5a2a25', 'fill-opacity':.25}, g);
+  el('path', {d:d, fill:'url(#g-lirio-' + variante + ')', stroke:P.borde, 'stroke-width':1, 'stroke-linejoin':'round'}, g);
+  el('path', {d:d, fill:'url(#g-lirio-brillo)'}, g);
+  /* costuras entre pétalos */
+  el('path', {d:'M0 -3 Q' + num(-w*.95,-largo*.5,-w*.12,-largo*.97), fill:'none', stroke:P.borde, 'stroke-opacity':.45, 'stroke-width':1.1}, g);
+  el('path', {d:'M0 -3 Q' + num(w*.95,-largo*.5,w*.12,-largo*.97),  fill:'none', stroke:P.borde, 'stroke-opacity':.45, 'stroke-width':1.1}, g);
+  el('path', {d:'M0 -3 L0 ' + f(-largo*.98), fill:'none', stroke:'#fff', 'stroke-opacity':.5, 'stroke-width':1.2, 'stroke-linecap':'round'}, g);
+  /* sépalos verdes en la base */
+  [-1, 1].forEach(function(s){
+    el('path', {d:'M0 2 C' + num(s*w*1.3,-largo*.04,s*w*1.2,-largo*.22,s*w*.2,-largo*.32) + ' C' + num(s*w*.4,-largo*.18,s*w*.2,-largo*.08,0,2) + 'Z',
+                fill:'#7aa75a', stroke:'#4c7a3b', 'stroke-width':.8, 'stroke-linejoin':'round'}, g);
+  });
+}
+
+/* =========================================================
+   HOJAS con nervaduras y medio limbo más oscuro
+   ========================================================= */
+function crearHoja(padre, x, y, len, w, ang){
+  var g = el('g', {transform: 'translate(' + x + ' ' + y + ') rotate(' + ang + ')'}, padre);
+  var d = 'M0 0 C' + num(-w*.9,-len*.2,-w*1.05,-len*.66,0,-len) + ' C' + num(w*1.05,-len*.66,w*.9,-len*.2,0,0) + 'Z';
+  el('path', {d:d, transform:'translate(2.5 3.5)', fill:'#1d3a1b', 'fill-opacity':.22}, g);
+  el('path', {d:d, fill:'url(#g-hoja)', stroke:'#244d2b', 'stroke-width':1, 'stroke-linejoin':'round'}, g);
+  el('path', {d:'M0 -2 Q' + num(w*.06,-len*.5,0,-len*.97), fill:'none', stroke:'#d6eaa8',
+              'stroke-opacity':.75, 'stroke-width':1.8, 'stroke-linecap':'round'}, g);
+  for (var i = 1; i <= 7; i++){
+    var t = i / 8, yy = -len * t;
+    var ex = w * .78 * Math.sin(Math.PI * (t * .9 + .05));
+    [-1, 1].forEach(function(s){
+      el('path', {d:'M0 ' + f(yy) + ' Q' + num(s*ex*.45, yy - len*.02, s*ex, yy - len*.11),
+                  fill:'none', stroke:'#cfe6a0', 'stroke-opacity':.38, 'stroke-width':.9, 'stroke-linecap':'round'}, g);
+    });
+  }
+}
+
+/* punto sobre una curva cuadrática */
+function qpt(p0, pc, p1, t){
+  return {
+    x: (1-t)*(1-t)*p0[0] + 2*(1-t)*t*pc[0] + t*t*p1[0],
+    y: (1-t)*(1-t)*p0[1] + 2*(1-t)*t*pc[1] + t*t*p1[1]
+  };
+}
+
+/* =========================================================
+   GYPSOPHILA (nube de florecitas blancas de relleno)
+   ========================================================= */
+function crearGipsofila(padre, p0, pc, p1){
+  function cumulo(x, y){
+    for (var i = 0; i < 5; i++){
+      var ox = x + rango(-8, 8), oy = y + rango(-8, 8), rr = rango(2.6, 4);
+      el('circle', {cx:f(ox), cy:f(oy), r:f(rr), fill:'#fffdf7', stroke:'#d7c7ab', 'stroke-width':.7}, padre);
+      el('circle', {cx:f(ox), cy:f(oy), r:.9, fill:'#e6c36b'}, padre);
+    }
+  }
+  el('path', {d:'M' + num(p0[0], p0[1]) + ' Q' + num(pc[0], pc[1], p1[0], p1[1]), fill:'none',
+              stroke:'#5f8a4e', 'stroke-width':1.7, 'stroke-linecap':'round'}, padre);
+  [.5, .65, .8].forEach(function(t){
+    var b = qpt(p0, pc, p1, t), b2 = qpt(p0, pc, p1, t + .02);
+    var tang = Math.atan2(b2.y - b.y, b2.x - b.x);
+    var lado = rnd() < .5 ? -1 : 1;
+    var an = tang + lado * rango(.6, 1.0);
+    var Lr = rango(22, 36);
+    var ex = b.x + Math.cos(an) * Lr, ey = b.y + Math.sin(an) * Lr;
+    el('path', {d:'M' + num(b.x, b.y) + ' L' + num(ex, ey), stroke:'#5f8a4e', 'stroke-width':1.2, 'stroke-linecap':'round'}, padre);
+    cumulo(ex, ey);
+  });
+  cumulo(p1[0], p1[1]);
+}
+
+/* =========================================================
+   EUCALIPTO — ramita con hojitas redondas verde plateado
+   Las hojas brotan una tras otra desde el tallo.
+   ========================================================= */
+function crearEucalipto(padre, p0, pc, p1, t0){
+  var wr = el('g', surge(t0, 1.0, .1, p0[0], p0[1]), padre);
+  el('path', {d:'M' + num(p0[0], p0[1]) + ' Q' + num(pc[0], pc[1], p1[0], p1[1]), fill:'none',
+              stroke:'#5f8672', 'stroke-width':2.4, 'stroke-linecap':'round'}, wr);
+  var N = 8;
+  for (var i = 0; i < N; i++){
+    var t = .2 + i * (.8 / (N - 1));
+    var b = qpt(p0, pc, p1, t), b2 = qpt(p0, pc, p1, Math.min(1, t + .02));
+    var tang = Math.atan2(b2.y - b.y, b2.x - b.x);
+    var lado = i % 2 ? 1 : -1;
+    var an = tang + lado * 1.1;
+    var L = (i === N - 1 ? 30 : 34) * (1 - t * .3);
+    var gh = el('g', surge(t0 + .25 + i * .08, .7, .1, f(b.x), f(b.y)), padre);
+    var hg = el('g', {transform:'translate(' + f(b.x) + ' ' + f(b.y) + ') rotate(' + f(an * 180 / Math.PI + 90) + ')'}, gh);
+    el('ellipse', {cx:2, cy:f(-L*.5 + 2.5), rx:f(L*.42), ry:f(L*.5), fill:'#1d3a1b', 'fill-opacity':.18}, hg);
+    el('ellipse', {cx:0, cy:f(-L*.5), rx:f(L*.42), ry:f(L*.5), fill:'url(#g-euc)', stroke:'#5f8672', 'stroke-width':.9}, hg);
+    el('path', {d:'M0 -1 L0 ' + f(-L*.92), stroke:'#e6f1e8', 'stroke-opacity':.7, 'stroke-width':.9, 'stroke-linecap':'round'}, hg);
+  }
+}
+
+/* =========================================================
+   COMPOSICIÓN DEL RAMO
+   ========================================================= */
+var B = {x:300, y:600};  /* punto donde se juntan todos los tallos (queda tapado por el papel) */
+
+function tallo(padre, x, y, grosor){
+  var c1x = B.x + (x - B.x) * .25, c1y = B.y - (B.y - y) * .45;
+  var c2x = x + (B.x - x) * .05,   c2y = y + (B.y - y) * .3;
+  var d = 'M' + B.x + ' ' + B.y + ' C' + num(c1x, c1y, c2x, c2y, x, y);
+  el('path', {d:d, fill:'none', stroke:'#244d2c', 'stroke-width':grosor + 2, 'stroke-linecap':'round'}, padre);
+  el('path', {d:d, fill:'none', stroke:'#4a8a47', 'stroke-width':grosor, 'stroke-linecap':'round'}, padre);
+  el('path', {d:d, transform:'translate(-1 0)', fill:'none', stroke:'#a6d27f', 'stroke-opacity':.55,
+              'stroke-width':1.2, 'stroke-linecap':'round'}, padre);
+}
+
+/* grano del papel kraft: se pinta una sola vez en un canvas y se usa como imagen
+   (así no se recalcula un filtro en cada cuadro mientras el ramo se mece) */
+function granoKraft(){
+  var r2 = mulberry32(SEMILLA + 7), W = 240, H = 216;
+  var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var cx = cv.getContext('2d');
+  if (!cx) return null;
+  var im = cx.createImageData(W, H), d = im.data;
+  for (var i = 0; i < d.length; i += 4){
+    var v = r2();
+    d[i] = 74; d[i+1] = 44; d[i+2] = 14;
+    d[i+3] = v > .55 ? Math.round((v - .55) * 150) : 0;
+  }
+  cx.putImageData(im, 0, 0);
+  cx.strokeStyle = 'rgba(90,56,20,.18)'; cx.lineWidth = 1;   /* fibras del papel */
+  for (var k = 0; k < 160; k++){
+    var x = r2() * W, y = r2() * H, l = 4 + r2() * 12, a = (r2() - .5) * .9;
+    cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); cx.stroke();
+  }
+  return cv.toDataURL('image/png');
+}
+
+/* papel de seda con el borde ondulado (volantes) y dobleces suaves */
+function crearTisu(padre, xa, xb, yBase, amp, n, relleno){
+  var step = (xb - xa) / n, d = 'M' + xa + ' ' + yBase, valles = [];
+  for (var i = 0; i < n; i++){
+    var x1 = xa + step * (i + 1), y1 = yBase + rango(-5, 5);
+    d += ' Q' + f(xa + step * (i + .5)) + ' ' + f(yBase - amp * rango(.7, 1.3)) + ' ' + f(x1) + ' ' + f(y1);
+    if (i < n - 1) valles.push([x1, y1]);
+  }
+  d += ' C' + (xb - 46) + ' 590 374 740 300 791 C226 740 ' + (xa + 46) + ' 590 ' + xa + ' ' + yBase + 'Z';
+  el('path', {d:d, fill:'url(#' + relleno + ')', stroke:'#d9bfa2', 'stroke-width':.9, 'stroke-linejoin':'round'}, padre);
+  valles.forEach(function(v){
+    var x2 = v[0] + (300 - v[0]) * rango(.25, .45), y2 = v[1] + rango(60, 130);
+    var dd = 'M' + f(v[0]) + ' ' + f(v[1]) + ' Q' + f(v[0] + rango(-8, 8)) + ' ' + f((v[1] + y2) / 2) + ' ' + f(x2) + ' ' + f(y2);
+    el('path', {d:dd, fill:'none', stroke:'#b88c6a', 'stroke-opacity':.3, 'stroke-width':1.2, 'stroke-linecap':'round'}, padre);
+    el('path', {d:dd, transform:'translate(2 0)', fill:'none', stroke:'#fffaf0', 'stroke-opacity':.5, 'stroke-width':1, 'stroke-linecap':'round'}, padre);
+  });
+}
+
+/* ---- luz suave detrás del ramo (aparece desde el segundo 0) ---- */
+var capaLuz = document.getElementById('luz-fondo');
+aplica(capaLuz, fade(0, 1.6));
+el('ellipse', {cx:300, cy:330, rx:340, ry:370, fill:'url(#g-luz)'}, capaLuz);
+el('ellipse', {cx:300, cy:797, rx:95, ry:10, fill:'#5a3a18', 'fill-opacity':.28, filter:'url(#desenfoque)'}, capaLuz);
+
+/* ---- recortes del cono de papel ---- */
+var PAPEL_A = 'M118 456 Q160 476 214 462 T300 474 T346 484 C336 590 318 705 300 792 C235 732 150 600 118 456 Z';
+var PAPEL_B = 'M254 470 Q300 452 352 466 T430 456 T482 452 C452 600 366 732 300 792 C286 700 268 590 254 470 Z';
+var cA = el('clipPath', {id:'clipA'}, defs);  el('path', {d:PAPEL_A}, cA);
+var cC = el('clipPath', {id:'clipCono'}, defs);
+el('path', {d:PAPEL_A}, cC); el('path', {d:PAPEL_B}, cC);
+
+/* ---- papel de seda trasero (rosa y crema): sube desde la punta del cono ---- */
+var trasero = document.getElementById('papel-trasero');
+aplica(trasero, surge(T.papel, 1.1, .55, 300, 790));
+crearTisu(trasero, 92, 508, 438, 26, 7, 'g-tisuRosa');
+crearTisu(trasero, 106, 494, 452, 20, 6, 'g-tisu');
+
+/* ---- follaje: hojas, gypsophila y eucalipto (se mecen con menos fuerza) ---- */
+var follaje = document.getElementById('follaje');
+
+var sprigs = [
+  {p0:[296,520], pc:[140,380], p1:[40,392]},
+  {p0:[304,520], pc:[470,380], p1:[560,390]},
+  {p0:[298,520], pc:[150,230], p1:[172,40]},
+  {p0:[302,520], pc:[450,230], p1:[428,36]},
+  {p0:[300,520], pc:[70,300],  p1:[30,168]}
+];
+sprigs.forEach(function(s, i){
+  var gs = el('g', {'class':'balanceo', style:'--a:1.6deg;--d:' + (6 + i*.9) + 's;--r:-' + (i*1.7) + 's'}, follaje);
+  var ws = el('g', surge(T.relleno + i*.4, 1.3, .1, s.p0[0], s.p0[1]), gs);
+  crearGipsofila(ws, s.p0, s.pc, s.p1);
+});
+
+var eucaliptos = [
+  {p0:[296,520], pc:[96,430],  p1:[28,300]},
+  {p0:[304,520], pc:[510,430], p1:[572,296]},
+  {p0:[298,520], pc:[170,210], p1:[112,96]},
+  {p0:[302,520], pc:[432,210], p1:[490,92]}
+];
+eucaliptos.forEach(function(s, i){
+  var ge = el('g', {'class':'balanceo', style:'--a:1.4deg;--d:' + (7 + i*.8) + 's;--r:-' + (i*1.9) + 's'}, follaje);
+  crearEucalipto(ge, s.p0, s.pc, s.p1, T.relleno + .5 + i*.4);
+});
+
+/* [x, y, largo, ancho, ángulo] — cada hoja crece desde su base (x, y) */
+var hojas = [
+  [285,492,200,52,-58], [315,492,200,52,58],
+  [292,488,225,56,-28], [308,488,225,56,30],
+  [285,484,160,44,-74], [315,484,160,44,74],
+  [300,470,150,38,-8],  [262,436,130,34,-40], [338,436,130,34,42],
+  [270,476,185,46,-66], [330,476,185,46,66],
+  [280,480,175,44,-44], [320,480,175,44,46]
+];
+hojas.forEach(function(h, i){
+  var gh = el('g', {'class':'balanceo', style:'--a:' + (.6 + (i%3)*.25) + 'deg;--d:' + (6.5 + (i%4)*.8) + 's;--r:-' + (i*1.3) + 's'}, follaje);
+  var gw = el('g', surge(T.hojas + i*.16, 1.1, .08, h[0], h[1]), gh);
+  crearHoja(gw, h[0], h[1], h[2], h[3], h[4]);
+});
+
+/* ---- las flores ----
+   t = tipo (rosa, lirio o capullo), v = variante/color, x,y = centro (en el capullo, su base),
+   r = tamaño, i = inclinación, a = fuerza del balanceo, d = duración (seg),
+   o = orden en que se abre (0 = la primera).
+   ✏️ Puedes mover, agregar o quitar flores aquí.
+   El orden de la lista es la profundidad: las primeras quedan atrás, las últimas al frente. */
+var FLORES = [
+  /* atrás: capullos y lirios */
+  {t:'capullo', v:'rosado',    x:222, y:262, largo:118, ang:-17, a:1.0, d:6.8, o:9},
+  {t:'capullo', v:'melocoton', x:382, y:252, largo:112, ang:15,  a:1.0, d:7.3, o:10},
+  {t:'lirio',   v:'rosado',    x:300, y:126, r:92, i:-5,  a:1.0, d:7.6, o:6},
+  {t:'lirio',   v:'melocoton', x:116, y:238, r:86, i:16,  a:1.1, d:8.2, o:7},
+  {t:'lirio',   v:'rosado',    x:486, y:232, r:86, i:-14, a:1.1, d:7.1, o:8},
+  /* en medio: rosas */
+  {t:'rosa',    v:'rosada',    x:178, y:322, r:76, i:-10, a:1.2, d:6.6, o:1},
+  {t:'rosa',    v:'rosada',    x:422, y:318, r:74, i:12,  a:1.2, d:7.4, o:2},
+  {t:'rosa',    v:'roja',      x:300, y:276, r:88, i:6,   a:1.0, d:6.9, o:0},
+  /* al frente: rosas de abajo */
+  {t:'rosa',    v:'roja',      x:206, y:420, r:66, i:-16, a:.8,  d:6.2, o:3},
+  {t:'rosa',    v:'roja',      x:394, y:424, r:62, i:18,  a:.8,  d:7.8, o:4},
+  {t:'rosa',    v:'rosada',    x:300, y:404, r:58, i:4,   a:.7,  d:7.0, o:5}
+];
+var capaFlores = document.getElementById('flores');
+FLORES.forEach(function(fl, idx){
+  var tFlor = T.primeraFlor + fl.o * T.entreFlores;           /* momento en que se abre */
+  var gb = el('g', {'class':'balanceo', style:'--a:' + fl.a + 'deg;--d:' + fl.d + 's;--r:-' + f(idx*1.4) + 's'}, capaFlores);
+
+  /* el tallo crece desde la base del ramo, justo antes de que la flor se abra */
+  var gt = el('g', surge(tFlor - 1.0, 1.3, .02, B.x, B.y), gb);
+  tallo(gt, fl.x, fl.y, fl.t === 'rosa' ? 5.5 : 6.5);
+
+  var gc = el('g', {'class':'cabeceo', style:'--ox:' + fl.x + 'px;--oy:' + fl.y + 'px;--d2:' + f(4.4 + (idx%3)*.9) + 's;--r2:-' + f(idx*.9) + 's'}, gb);
+  if (fl.t === 'lirio')        crearLirio(gc, fl.x, fl.y, fl.r, fl.i, fl.v, tFlor);
+  else if (fl.t === 'capullo') crearCapullo(gc, fl.x, fl.y, fl.largo, fl.ang, fl.v, tFlor);
+  else                         crearRosa(gc, fl.x, fl.y, fl.r, fl.v, fl.i, tFlor);
+});
+
+/* ---- papel kraft envolvente: sube desde la punta, antes que los tallos ---- */
+var frontal = document.getElementById('papel-frontal');
+aplica(frontal, surge(T.papel + .25, 1.2, .5, 300, 792));
+
+/* hoja A (izquierda) */
+el('path', {d:PAPEL_A, fill:'url(#g-kraftA)', stroke:'#8d6234', 'stroke-width':1.2, 'stroke-linejoin':'round'}, frontal);
+/* sombra de la hoja B sobre la A */
+var sombB = el('g', {'clip-path':'url(#clipA)'}, frontal);
+el('path', {d:PAPEL_B, transform:'translate(-5 3)', fill:'#3c1e05', 'fill-opacity':.3}, sombB);
+/* hoja B (derecha, encima) */
+el('path', {d:PAPEL_B, fill:'url(#g-kraftB)', stroke:'#8d6234', 'stroke-width':1.2, 'stroke-linejoin':'round'}, frontal);
+
+/* volumen: sombreado de cilindro + sombra de las flores sobre el borde del papel */
+var volumen = el('g', {'clip-path':'url(#clipCono)'}, frontal);
+el('rect', {x:100, y:440, width:400, height:360, fill:'url(#g-cilindro)'}, volumen);
+el('rect', {x:100, y:440, width:400, height:80,  fill:'url(#g-bordeSombra)'}, volumen);
+
+/* grano del papel */
+var urlGrano = granoKraft();
+if (urlGrano){
+  var grano = el('g', {'clip-path':'url(#clipCono)', opacity:.6}, frontal);
+  el('image', {href:urlGrano, x:100, y:440, width:400, height:360, preserveAspectRatio:'none'}, grano);
+}
+
+/* pliegues y arrugas */
+function pliegues(grupo, xa, xb, n){
+  for (var i = 0; i < n; i++){
+    var x0 = rango(xa, xb), y0 = rango(466, 480);
+    var x1 = 300 + (x0 - 300) * rango(.05, .35), y1 = rango(740, 790);
+    var mx = (x0 + x1) / 2 + rango(-22, 22), my = (y0 + y1) / 2;
+    var d = 'M' + num(x0, y0) + ' Q' + num(mx, my, x1, y1);
+    el('path', {d:d, fill:'none', stroke:'#4a2a08', 'stroke-opacity':f(rango(.12, .26)), 'stroke-width':f(rango(1, 1.8)), 'stroke-linecap':'round'}, grupo);
+    el('path', {d:d, transform:'translate(2 0)', fill:'none', stroke:'#fff3d6', 'stroke-opacity':f(rango(.12, .26)),
+                'stroke-width':1, 'stroke-linecap':'round'}, grupo);
+  }
+}
+var plA = el('g', {'clip-path':'url(#clipA)'}, frontal);  pliegues(plA, 130, 330, 9);
+var plB = el('g', {'clip-path':'url(#clipCono)'}, frontal); pliegues(plB, 262, 474, 9);
+
+/* borde doblado arriba (solapa): banda clara + línea de sombra + brillo.
+   El borde de la hoja A solo se ve a la izquierda de la costura (la hoja B lo tapa). */
+var izqCostura = el('clipPath', {id:'clipIzq'}, defs);
+el('path', {d:'M90 420 L262 420 L254 470 C268 590 286 700 300 800 L90 800 Z'}, izqCostura);
+var BORDE_A = 'M118 456 Q160 476 214 462 T300 474 T346 484';
+var BORDE_B = 'M254 470 Q300 452 352 466 T430 456 T482 452';
+function solapa(borde, color, clipExterior, clipInterior){
+  var ext = el('g', {'clip-path':'url(#' + clipExterior + ')'}, frontal);
+  var s = clipInterior ? el('g', {'clip-path':'url(#' + clipInterior + ')'}, ext) : ext;
+  el('path', {d:borde, transform:'translate(0 6)',  fill:'none', stroke:color, 'stroke-opacity':.8, 'stroke-width':10, 'stroke-linecap':'round'}, s);
+  el('path', {d:borde, transform:'translate(0 12)', fill:'none', stroke:'#4a2a08', 'stroke-opacity':.28, 'stroke-width':1.4}, s);
+  el('path', {d:borde, transform:'translate(0 2)',  fill:'none', stroke:'#fff1cf', 'stroke-opacity':.55, 'stroke-width':1.2}, s);
+}
+var cB = el('clipPath', {id:'clipB'}, defs);  el('path', {d:PAPEL_B}, cB);
+solapa(BORDE_A, '#efd5a8', 'clipA', 'clipIzq');
+solapa(BORDE_B, '#f4dfb8', 'clipB');
+
+/* ---- lazo de satén guinda: se ata al final, creciendo desde el nudo ---- */
+var capaLazo = document.getElementById('lazo');
+aplica(capaLazo, surge(T.lazo, 1.2, .3, 300, 557));
+var banda = 'M164 538 Q300 584 436 538';
+var gb2 = el('g', {'clip-path':'url(#clipCono)'}, capaLazo);
+el('path', {d:banda, transform:'translate(0 5)', fill:'none', stroke:'#3c1e05', 'stroke-opacity':.22, 'stroke-width':20}, gb2);
+el('path', {d:banda, fill:'none', stroke:'url(#g-cinta)', 'stroke-width':18}, gb2);
+el('path', {d:banda, transform:'translate(0 -5)', fill:'none', stroke:'#ee9aab', 'stroke-opacity':.4, 'stroke-width':1.6}, gb2);
+el('path', {d:banda, transform:'translate(0 6)', fill:'none', stroke:'#4a0a18', 'stroke-opacity':.3, 'stroke-width':2}, gb2);
+
+var lz = el('g', {transform:'translate(300 557)'}, capaLazo);
+
+function cola(sx, giro){
+  var w = el('g', {'class':'cola', style:'animation-delay:-' + (sx > 0 ? 0 : 2.4) + 's'}, lz);
+  var i = el('g', {transform:'rotate(' + giro + ') scale(' + sx + ' 1)'}, w);
+  var d = 'M-2 4 L-16 6 C-30 36 -48 66 -60 98 L-42 88 L-34 104 C-20 70 -6 42 6 12 Z';
+  el('path', {d:d, transform:'translate(2 3)', fill:'#3c1e05', 'fill-opacity':.22}, i);
+  el('path', {d:d, fill:'url(#g-cinta)', stroke:'#5e0f20', 'stroke-width':1.1, 'stroke-linejoin':'round'}, i);
+  el('path', {d:'M-12 14 C-24 40 -38 64 -48 90', fill:'none', stroke:'#e58a9b', 'stroke-opacity':.4, 'stroke-width':1.5, 'stroke-linecap':'round'}, i);
+}
+cola(1, 2); cola(-1, -4);
+
+function lazada(sx){
+  var w = el('g', {transform:'scale(' + sx + ' 1)'}, lz);
+  var d = 'M0 0 C-30 -36 -92 -46 -98 -8 C-102 24 -54 30 0 5 Z';
+  el('path', {d:d, transform:'translate(2 3)', fill:'#3c1e05', 'fill-opacity':.2}, w);
+  el('path', {d:d, fill:'url(#g-cinta)', stroke:'#5e0f20', 'stroke-width':1.2, 'stroke-linejoin':'round'}, w);
+  el('path', {d:'M-6 0 C-34 -20 -72 -26 -80 -8 C-82 8 -46 14 -8 3 Z', fill:'#6d1226', 'fill-opacity':.55}, w);
+  el('path', {d:'M-14 -7 C-40 -25 -74 -27 -87 -12', fill:'none', stroke:'#e58a9b', 'stroke-opacity':.5,
+              'stroke-width':1.7, 'stroke-linecap':'round'}, w);
+}
+lazada(1); lazada(-1);
+
+/* nudo central */
+el('ellipse', {cx:0, cy:2, rx:14, ry:12, fill:'url(#g-cinta)', stroke:'#5e0f20', 'stroke-width':1.2}, lz);
+el('ellipse', {cx:-4, cy:-2, rx:5, ry:3.4, fill:'#ee9aab', 'fill-opacity':.45}, lz);
+el('path', {d:'M-9 3 Q0 8 9 3', fill:'none', stroke:'#4a0a18', 'stroke-opacity':.4, 'stroke-width':1.2, 'stroke-linecap':'round'}, lz);
+
+/* =========================================================
+   PARTÍCULAS DE LUZ (discretas) — llegan cuando el ramo ya está completo
+   ========================================================= */
+function motas(contenedor, cuantas, yMin, yMax){
+  for (var i = 0; i < cuantas; i++){
+    var r = rango(3, 7);
+    el('circle', {
+      'class':'mota', cx:f(rango(30, 570)), cy:f(rango(yMin, yMax)), r:f(r), fill:'url(#g-mota)',
+      style:'--d:' + f(rango(9, 16)) + 's;--r:-' + f(rango(0, 14)) + 's;--h:-' + f(rango(70, 160)) + 'px;--dx:' + f(rango(-18, 18)) + 'px'
+    }, contenedor);
+  }
+}
+var partAtras = document.getElementById('particulas-atras');
+var partFrente = document.getElementById('particulas-frente');
+aplica(partAtras, fade(T.particulas, 2.2));
+aplica(partFrente, fade(T.particulas + .6, 2.2));
+motas(partAtras, 18, 80, 640);
+motas(partFrente, 6, 120, 520);
+
+var posEstrellas = [[92,150],[512,160],[244,52],[372,40],[60,330],[548,350],[300,205]];
+posEstrellas.forEach(function(p, i){
+  var s = rango(.8, 1.4);
+  var g = el('g', {transform:'translate(' + p[0] + ' ' + p[1] + ') scale(' + f(s) + ')'}, partFrente);
+  el('path', {'class':'brillito', d:'M0 -8 Q1 -1 8 0 Q1 1 0 8 Q-1 1 -8 0 Q-1 -1 0 -8Z', fill:'#fff6d6',
+              stroke:'#f0cf86', 'stroke-width':.6,
+              style:'--d:' + f(rango(3.6, 6)) + 's;--r:-' + f(i*1.1) + 's'}, g);
+});
+
+/* =========================================================
+   CHISPAS AL TOCAR — toca el ramo y suelta destellos dorados
+   ========================================================= */
+var capaChispas = document.getElementById('chispas');
+var sinMovimiento = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+svg.addEventListener('pointerdown', function(e){
+  if (sinMovimiento) return;
+  var m = svg.getScreenCTM();
+  if (!m) return;
+  var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  var p = pt.matrixTransform(m.inverse());
+  var g = el('g', {transform:'translate(' + f(p.x) + ' ' + f(p.y) + ')'}, capaChispas);
+  for (var i = 0; i < 10; i++){
+    var an = Math.random() * Math.PI * 2, dist = 36 + Math.random() * 70;
+    el('path', {
+      'class':'chispa', d:'M0 -7 Q.9 -.9 7 0 Q.9 .9 0 7 Q-.9 .9 -7 0 Q-.9 -.9 0 -7Z',
+      fill: i % 3 ? '#fff3c4' : '#ffd98a', stroke:'#f0cf86', 'stroke-width':.5,
+      style:'--dx:' + f(Math.cos(an) * dist) + 'px;--dy:' + f(Math.sin(an) * dist) + 'px;--s:' + f(.7 + Math.random() * .9)
+    }, g);
+  }
+  setTimeout(function(){ if (g.parentNode) g.parentNode.removeChild(g); }, 1500);
+});
+
+/* =========================================================
+   MENSAJE — cada línea entra en su momento (T.lineas),
+   y dentro de la línea las palabras llegan una tras otra
+   ========================================================= */
+var tUltima = 0;
+document.querySelectorAll('.linea').forEach(function(linea, i){
+  var tl = T.lineas[i];
+  if (tl === undefined) tl = T.lineas[T.lineas.length - 1] + (i - T.lineas.length + 1) * 2.4;  /* líneas extra */
+  tUltima = tl;
+  linea.style.setProperty('--t', f(tl) + 's');
+
+  var palabras = linea.textContent.trim().split(/\s+/);
+  linea.textContent = '';
+  palabras.forEach(function(p, n){
+    var s = document.createElement('span');
+    s.className = 'pal';
+    s.textContent = p;
+    s.style.setProperty('--i', n);
+    linea.appendChild(s);
+    if (n < palabras.length - 1) linea.appendChild(document.createTextNode(' '));
+  });
+});
+
+/* adorno: se dibuja cuando la última línea ya casi terminó */
+document.getElementById('adorno').style.setProperty('--t', f(tUltima + 1.9) + 's');
+document.getElementById('corazon').setAttribute('style', '--t:' + f(tUltima + 3.3) + 's;--dur:1s');
+
+/* =========================================================
+   ARRANQUE Y BOTÓN "VOLVER A VER"
+   ========================================================= */
+var escena = document.getElementById('escena');
+var btnReplay = document.getElementById('replay');
+document.getElementById('acciones').style.setProperty('--t', f(T.replay) + 's');
+
+/* el ramo NO arranca solo: lo arranca el inicio de sesión (segundo <script>, al final) */
+window.RAMO = {
+  arrancar: function(){ escena.classList.add('play'); },
+  detener:  function(){ escena.classList.remove('play'); }
+};
+
+btnReplay.addEventListener('click', function(){
+  escena.classList.remove('play');
+  void escena.offsetWidth;          /* fuerza el reinicio de todas las animaciones */
+  escena.classList.add('play');
+});
+
+})();
+</script>
+
+<script>
+/* =========================================================
+   INICIO DE SESIÓN + NOTAS
+   ========================================================= */
+(function(){
+'use strict';
+
+/* =========================================================
+   ✏️ CONFIGURACIÓN — usuario, contraseña y pista
+   · Da igual si se escriben con mayúsculas o minúsculas, y se ignoran los espacios
+     al principio y al final (así el teclado del celular no estorba).
+   · OJO: esto es un detalle bonito, no seguridad de verdad: cualquiera que abra
+     el código del archivo puede ver la contraseña.
+   ========================================================= */
+var CUENTA = {
+  usuario: 'bee',
+  clave:   'ñiñiñiñiojalateguste',
+  pista:   'Pista: empieza con unos cuantos ñiñi…'   /* sale tras 2 intentos fallidos; déjala vacía ('') para no dar pista */
+};
+
+/* ---------- utilidades ---------- */
+function $(id){ return document.getElementById(id); }
+function norm(s){
+  /* tolerante: ignora mayúsculas, espacios, signos y tildes (pero la ñ sigue siendo ñ) */
+  s = (s || '').normalize('NFC').toLowerCase().replace(/ñ/g, '\u0001');
+  s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0001/g, 'ñ');
+  return s.replace(/[^a-zñ0-9]/g, '');
+}   /* NFC: la "ñ" cuenta igual la escriba como la escriba el teclado */
+function leer(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } }
+function guardar(k, v){ try { window.localStorage.setItem(k, v); return true; } catch(e){ return false; } }
+function borrar(k){ try { window.localStorage.removeItem(k); } catch(e){} }
+
+/* =========================================================
+   ✏️ CONFIGURACIÓN — para que TÚ recibas las notas que ella escriba
+   Una página sola no puede mandarte nada: necesita un destino. Elige una (o las dos):
+
+   1) FORMULARIO (recomendado: llega a tu correo, ella no hace nada extra):
+      · Crea una cuenta gratis en https://formspree.io, crea un formulario con tu correo
+        y pega aquí su dirección, algo como  'https://formspree.io/f/abcdwxyz'
+      · Cada vez que ella guarde una nota, se envía sola.
+
+   2) WHATSAPP (sin cuentas, pero ella debe tocar el botón "enviar"):
+      · Pon tu número con código de país y sin signos, ej. Colombia: '573001234567'
+      · Junto a cada nota aparece un botón que abre WhatsApp con la nota lista para mandarte.
+
+   Si dejas ambas vacías, las notas se quedan solo en el dispositivo de ella.
+   ========================================================= */
+var ENVIO = {
+  formulario: 'https://formspree.io/f/mnpvregp',   /* dirección de Formspree: las notas llegan a tu correo */
+  whatsapp:   '',
+  tuNombre:   'mí'   /* ✏️ cómo se lee en el aviso: "le llegan a ___" */
+};
+
+var KEY_SESION = 'bee-sesion-v1';
+var KEY_NOTAS  = 'bee-notas-v1';
+
+var login = $('login'), card = $('login-card'), app = $('app');
+var form = $('form-login'), inUsuario = $('usuario'), inClave = $('clave');
+var msg = $('login-msg'), btnEntrar = $('btn-entrar');
+
+/* ---------- corazoncitos de fondo ---------- */
+for (var i = 0; i < 9; i++){
+  var h = document.createElement('span');
+  h.className = 'corazon-flota'; h.innerHTML = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z"/></svg>'; h.setAttribute('aria-hidden', 'true');
+  h.style.left = (5 + Math.random() * 90) + '%';
+  h.style.fontSize = (12 + Math.random() * 16) + 'px';
+  h.style.setProperty('--d', (11 + Math.random() * 9) + 's');
+  h.style.setProperty('--r', '-' + (Math.random() * 16) + 's');
+  h.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
+  login.insertBefore(h, login.firstChild);
+}
+
+/* ---------- mostrar / ocultar contraseña ---------- */
+$('ojo').addEventListener('click', function(){
+  var visible = inClave.type === 'text';
+  inClave.type = visible ? 'password' : 'text';
+  this.textContent = visible ? 'ver' : 'ocultar';
+  this.setAttribute('aria-label', visible ? 'Mostrar contraseña' : 'Ocultar contraseña');
+});
+
+/* ---------- abrir el regalo (y arrancar la animación del ramo) ---------- */
+function arrancarRamo(){
+  var fuentes = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  /* esperamos a las tipografías para que el texto no se mueva a mitad de la animación */
+  Promise.race([fuentes, new Promise(function(ok){ setTimeout(ok, 1200); })]).then(function(){ window.RAMO.arrancar(); });
+}
+function abrirApp(conTransicion){
+  function mostrar(){
+    login.hidden = true;
+    app.hidden = false;
+    app.classList.add('entra');
+    window.scrollTo(0, 0);
+    arrancarRamo();
+  }
+  if (conTransicion){ login.classList.add('sale'); setTimeout(mostrar, 550); }
+  else mostrar();
+}
+
+/* ---------- validar ---------- */
+var intentos = 0;
+form.addEventListener('submit', function(e){
+  e.preventDefault();
+  var okUsuario = norm(inUsuario.value) === norm(CUENTA.usuario);
+  var okClave   = norm(inClave.value)   === norm(CUENTA.clave);
+
+  if (okUsuario && okClave){
+    if ($('recordar').checked) guardar(KEY_SESION, '1'); else borrar(KEY_SESION);
+    msg.textContent = '';
+    btnEntrar.disabled = true;
+    btnEntrar.textContent = 'Bienvenida';
+    abrirApp(true);
+    return;
+  }
+
+  intentos++;
+  /* ✏️ EDITA AQUÍ: los mensajes cuando se equivoca */
+  msg.textContent = okUsuario ? 'Esa no es la contraseña… inténtalo otra vez'
+                              : 'Mmm, ese usuario no es… ¿seguro que eres Bee?';
+  if (intentos >= 2 && CUENTA.pista){
+    var p = document.createElement('span');
+    p.className = 'login-pista'; p.textContent = CUENTA.pista;
+    msg.appendChild(p);
+  }
+  card.classList.remove('error'); void card.offsetWidth; card.classList.add('error');   /* sacudida */
+  (okUsuario ? inClave : inUsuario).focus();
+});
+
+/* ---------- cerrar sesión ---------- */
+$('salir').addEventListener('click', function(){
+  borrar(KEY_SESION);
+  window.RAMO.detener();
+  app.hidden = true; app.classList.remove('entra');
+  form.reset();
+  inClave.type = 'password'; $('ojo').textContent = 'ver';
+  msg.textContent = ''; intentos = 0;
+  btnEntrar.disabled = false; btnEntrar.textContent = 'Entrar';
+  login.hidden = false; login.classList.remove('sale');
+  window.scrollTo(0, 0);
+});
+
+/* ---------- sesión recordada ---------- */
+if (leer(KEY_SESION) === '1') abrirApp(false);
+
+/* =========================================================
+   ✏️ NOTAS PARA ELLA — aquí escribes las notas que quieras que vea
+   · Cada línea es una nota; agrega las que quieras (no olvides la coma al final).
+   · texto : lo que dice la nota
+   · firma : quién la firma (déjala vacía '' para no firmar)
+   · color : color del papelito (opcional). Ejemplos: '#fff7d6' amarillo, '#ffe3ec' rosa,
+             '#e9f5e3' verde, '#e6f0ff' azul, '#f1e6ff' lila
+   ========================================================= */
+var NOTAS_PARA_ELLA = [
+  { texto: 'Holaholahola, cómo estás negra? Te quiero mucho mucho mucho mucho y nunca olvides eso', firma: 'biel', color: '#fff7d6' },
+  { texto: 'Holaholahola, no estás sola desde que me conociste bee',                                  firma: 'biel', color: '#ffe3ec' },
+  { texto: 'Holaholahola, siempre estaré para cuando me necesites',                                   firma: 'biel', color: '#e9f5e3' }
+];
+
+(function pintarPostits(){
+  var caja = $('post-its'), giros = [-2.2, 1.8, -1.2, 2.2, -1.8, 1.2];
+  var colores = ['#fff7d6', '#ffe3ec', '#e9f5e3', '#e6f0ff', '#f1e6ff'];
+  NOTAS_PARA_ELLA.forEach(function(n, i){
+    var rev = document.createElement('div'); rev.className = 'rev';
+    var art = document.createElement('article'); art.className = 'postit';
+    art.style.setProperty('--pc', n.color || colores[i % colores.length]);
+    art.style.setProperty('--giro', giros[i % giros.length] + 'deg');
+    var p = document.createElement('p'); p.textContent = n.texto;        /* textContent: se muestra tal cual, sin interpretar código */
+    art.appendChild(p);
+    if (n.firma){ var f = document.createElement('span'); f.className = 'firma'; f.textContent = n.firma; art.appendChild(f); }
+    rev.appendChild(art); caja.appendChild(rev);
+  });
+})();
+
+/* =========================================================
+   NOTAS — aparecer al hacer scroll
+   ========================================================= */
+var revs = document.querySelectorAll('.rev');
+if ('IntersectionObserver' in window){
+  var obs = new IntersectionObserver(function(entradas){
+    entradas.forEach(function(en){ if (en.isIntersecting){ en.target.classList.add('vis'); obs.unobserve(en.target); } });
+  }, { threshold: .12 });
+  revs.forEach(function(r){ obs.observe(r); });
+} else {
+  revs.forEach(function(r){ r.classList.add('vis'); });
+}
+
+/* =========================================================
+   NOTAS PROPIAS — se guardan en el navegador (localStorage)
+   ========================================================= */
+var MAX = 600;
+var notas = [];
+try { notas = JSON.parse(leer(KEY_NOTAS) || '[]'); if (!Array.isArray(notas)) notas = []; } catch(e){ notas = []; }
+
+var txt = $('texto-nota'), btnGuardar = $('btn-guardar'), contador = $('contador');
+var lista = $('lista-notas'), vacio = $('vacio'), aviso = $('aviso-guardado');
+
+var hayDestino = !!(ENVIO.formulario || ENVIO.whatsapp);
+
+var KEY_PEND = 'bee-pendientes-v1';
+function pendientes(){ try { var a = JSON.parse(leer(KEY_PEND) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+function marcarPendiente(id, si){
+  var a = pendientes().filter(function(x){ return x !== id; });
+  if (si) a.push(id);
+  guardar(KEY_PEND, JSON.stringify(a));
+}
+function enviarForm(n){
+  if (!ENVIO.formulario || !window.fetch) return;
+  fetch(ENVIO.formulario, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({ de: 'Bee', nota: n.texto, fecha: fecha(n.t), _subject: 'Nueva nota de Bee' })
+  }).then(function(r){
+    if (r.ok) marcarPendiente(n.id, false);
+    else { marcarPendiente(n.id, true); console.warn('Formspree respondió', r.status); }
+  }).catch(function(err){
+    marcarPendiente(n.id, true);   /* sin internet u otro fallo: se reintenta la próxima vez que abra la página */
+    console.warn('No se pudo enviar la nota', err);
+  });
+}
+function reintentarPendientes(){
+  var ids = pendientes();
+  notas.forEach(function(n){ if (ids.indexOf(n.id) !== -1) enviarForm(n); });
+}
+
+function persistir(){
+  if (!guardar(KEY_NOTAS, JSON.stringify(notas))){
+    aviso.textContent = 'Este navegador no deja guardar entre visitas: las notas se borrarán al cerrar la página.';
+  }
+}
+function fecha(ms){
+  var d = new Date(ms);
+  return d.toLocaleDateString('es-CO', {day:'numeric', month:'long', year:'numeric'}) + ' · ' +
+         d.toLocaleTimeString('es-CO', {hour:'2-digit', minute:'2-digit'});
+}
+function dibujar(){
+  lista.innerHTML = '';
+  vacio.hidden = notas.length > 0;
+  notas.forEach(function(n){
+    var li = document.createElement('li'); li.className = 'nota-guardada';
+    var p = document.createElement('p'); p.textContent = n.texto;      /* textContent: lo que escriba nunca se interpreta como código */
+    var pie = document.createElement('footer');
+    var f = document.createElement('span'); f.textContent = fecha(n.t);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'borrar'; b.textContent = 'borrar';
+    var timer = null;
+    b.addEventListener('click', function(){
+      if (!timer){   /* primer toque: pide confirmar; si no confirma, se cancela solo */
+        b.textContent = 'segura de que la quieres borrar bee?';
+        timer = setTimeout(function(){ b.textContent = 'borrar'; timer = null; }, 5000);
+        return;
+      }
+      clearTimeout(timer);
+      notas = notas.filter(function(x){ return x.id !== n.id; });
+      persistir(); dibujar();
+    });
+    pie.appendChild(f);
+    if (ENVIO.whatsapp){
+      var w = document.createElement('a'); w.className = 'borrar'; w.textContent = 'enviar';
+      w.target = '_blank'; w.rel = 'noopener';
+      w.href = 'https://wa.me/' + ENVIO.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent('Nota de Bee: ' + n.texto);
+      pie.appendChild(w);
+    }
+    pie.appendChild(b);
+    li.appendChild(p); li.appendChild(pie);
+    lista.appendChild(li);
+  });
+}
+function actualizarContador(){
+  var largo = txt.value.length;
+  contador.textContent = largo + ' / ' + MAX;
+  btnGuardar.disabled = txt.value.trim().length === 0;
+}
+txt.addEventListener('input', actualizarContador);
+$('form-nota').addEventListener('submit', function(e){
+  e.preventDefault();
+  var t = txt.value.trim();
+  if (!t) return;
+  var nueva = { id: Date.now() + '-' + Math.floor(Math.random() * 1000), t: Date.now(), texto: t.slice(0, MAX) };
+  notas.unshift(nueva);
+  persistir(); dibujar(); enviarForm(nueva);
+  txt.value = ''; actualizarContador();
+});
+dibujar(); actualizarContador();
+reintentarPendientes();
+
+/* =========================================================
+   ✏️ TEXTOS Y AJUSTES DE LAS NUEVAS SECCIONES
+   ========================================================= */
+
+/* Mensaje secreto: sale al tocar 5 veces seguidas el ramo */
+var SECRETO = {
+  titulo: 'Mensaje secreto',
+  texto:  "ohhh lo descubriste? Que prooo, te quiero muuuucho y el secreto es que lo hago de todo corazón y que vales mucho para mí"
+};
+
+/* Saludo de arriba, según la hora */
+var SALUDOS = {
+  dia:   ['Buenos días, Bee',   'que hoy sea un lindo día'],
+  tarde: ['Buenas tardes, Bee', 'que la tarde te trate bonito'],
+  noche: ['Buenas noches, Bee', 'descansa bonito']
+};
+
+/* Frasco de notitas: cada vez que lo toca sale una al azar. Agrega las que quieras. */
+var FRASCO = [
+  "Te quierooooo muuuuuuucho",
+  "Que buena suerte haberme encontrado contigo en ese juego",
+  "Tienes unos ojos muy lindos",
+  "Confío en que vas a lograr todos tus sueños",
+  "TE QUIEEEROOOOO BEEEE",
+  "Cada día espero tus mensajes porque te quiero mucho",
+  "Me gusta mucho hablar contigo",
+  "Faaaaaaah 👻🗣",
+  "YO ESCUCHÉ QUE DIJISTE ASTRONOMÍA NO GASTRONOMÍAAA",
+  "Pintate el pelo de castañooooo",
+  "Ya te dije que me gustan tus ojos?",
+  "Todo va a estar bien bee, ya verás que todo saldrá bien",
+  "Me debes un plato de spaghetti bee",
+  "Vas a tener un restaurante con estrellas michelín",
+  "Te mereces el cielo bee",
+  "Ya te dije que te quiero mucho?"
+];
+
+/* Carta final: pega aquí tu carta. Cada texto entre comillas es un párrafo. */
+var CARTA = {
+  para: 'Bee',
+  parrafos: [
+    "Quería que supieras que te quiero muchisisisisisimo y que aquí voy a estar cuántas veces necesites, quiero hablar mucho más contigo, quiero saber más cosas de ti y poder entenderte más, quiero que te vaya super bien, quiero que logres todo lo que te propongas y quiero verte feliz.",
+    "Te quiero muchisisisisisimo, demasiado demasiado demasiado demasiado demasiado demasiado demasiado, quiero que podamos tener más confianza y que podamos dormir en llamada de nuevo.",
+    "Te quiero muchisisisisimo, todo estará bien bee, ya verás que todo estará bien, te quiero muchísimo y sé que todo va a salir bien, y tendrás todo lo que ahora estás soñando.",
+    "Te dije que te quiero? No me acuerdo pero te quiero muuuucho, quiero que logres todos tus sueños y que tengas muchísimo éxito, quiero que seas la mejor chef del mundo y que por fin me des el plato de spaghetti que me debes...",
+    "Te quiero muchooooo bee 👻🫶🏻"
+  ],
+  firma: 'biel'
+};
+
+var reducido = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* =========================================================
+   FONDO Y SALUDO SEGÚN LA HORA
+   (de 6:00 a 17:00 día, de 17:00 a 19:00 tarde, de 19:00 a 6:00 noche)
+   ========================================================= */
+function momento(){
+  var h = new Date().getHours();
+  return (h >= 19 || h < 6) ? 'noche' : (h >= 17 ? 'tarde' : 'dia');
+}
+function aplicarHora(){
+  var m = momento();
+  document.documentElement.setAttribute('data-momento', m);
+  var h = new Date().getHours();
+  var saludo = SALUDOS[m];
+  /* "buenos días" solo antes del mediodía */
+  var principal = (m === 'dia' && h >= 12) ? 'Buenas tardes, Bee' : saludo[0];
+  var el = $('saludo'); el.textContent = principal;
+  var sm = document.createElement('small'); sm.textContent = saludo[1]; el.appendChild(sm);
+}
+aplicarHora();
+setInterval(aplicarHora, 60000);
+
+(function estrellas(){
+  var caja = $('estrellas');
+  for (var i = 0; i < 46; i++){
+    var e = document.createElement('i');
+    e.style.left = (Math.random() * 100) + '%';
+    e.style.top  = (Math.random() * 100) + '%';
+    e.style.setProperty('--z', (2 + Math.random() * 3) + 'px');
+    e.style.setProperty('--d', (3 + Math.random() * 4) + 's');
+    e.style.setProperty('--r', '-' + (Math.random() * 6) + 's');
+    caja.appendChild(e);
+  }
+})();
+
+/* =========================================================
+   PÉTALOS QUE CAEN
+   ========================================================= */
+var PALETA_PETALOS = [['#ffd6e1','#f48fae'], ['#ffe6ec','#f7a9c0'], ['#ffc2d2','#e0608a'], ['#fbd3df','#d9507e'], ['#fff0f3','#f4b6c8']];
+function crearPetalo(cfg){
+  var caja = $('petalos'), c = PALETA_PETALOS[Math.floor(Math.random() * PALETA_PETALOS.length)];
+  var sp = document.createElement('span'); sp.className = 'petalo' + (cfg.una ? ' una' : '');
+  sp.style.setProperty('--x', (Math.random() * 100) + '%');
+  sp.style.setProperty('--d', cfg.dur + 's');
+  sp.style.setProperty('--r', cfg.delay + 's');
+  sp.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+  var i = document.createElement('i');
+  i.style.setProperty('--w', (9 + Math.random() * 10) + 'px');
+  i.style.setProperty('--m', (3 + Math.random() * 3) + 's');
+  i.style.setProperty('--r', cfg.delay + 's');
+  i.style.setProperty('--c1', c[0]); i.style.setProperty('--c2', c[1]);
+  sp.appendChild(i); caja.appendChild(sp);
+  if (cfg.una) setTimeout(function(){ if (sp.parentNode) sp.parentNode.removeChild(sp); }, (cfg.dur + cfg.delay + .5) * 1000);
+}
+if (!reducido){
+  for (var k = 0; k < 16; k++) crearPetalo({ dur: 11 + Math.random() * 8, delay: -(Math.random() * 18) });
+}
+function lluviaExtra(){
+  if (reducido) return;
+  for (var q = 0; q < 26; q++) crearPetalo({ una: true, dur: 5 + Math.random() * 4, delay: Math.random() * 2.5 });
+}
+
+/* =========================================================
+   MENSAJE SECRETO — 5 toques seguidos al ramo
+   ========================================================= */
+var toques = [], secreto = $('secreto'), ultimoFoco = null;
+function abrirSecreto(){
+  $('secreto-t').textContent = SECRETO.titulo;
+  $('secreto-txt').textContent = SECRETO.texto;
+  ultimoFoco = document.activeElement;
+  secreto.hidden = false; $('secreto-x').focus(); lluviaExtra();
+}
+function cerrarSecreto(){
+  secreto.hidden = true;
+  if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
+}
+document.querySelector('.ramo-caja').addEventListener('click', function(){
+  var ahora = Date.now();
+  toques.push(ahora);
+  toques = toques.filter(function(t){ return ahora - t < 3000; });   /* 5 toques en menos de 3 segundos */
+  if (toques.length >= 5){ toques = []; abrirSecreto(); }
+});
+$('secreto-x').addEventListener('click', cerrarSecreto);
+secreto.addEventListener('click', function(e){ if (e.target === secreto) cerrarSecreto(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !secreto.hidden) cerrarSecreto(); });
+
+/* =========================================================
+   FRASCO DE NOTITAS
+   ========================================================= */
+var ultimaNotita = -1, frasco = $('frasco');
+frasco.addEventListener('click', function(){
+  var n;
+  do { n = Math.floor(Math.random() * FRASCO.length); } while (FRASCO.length > 1 && n === ultimaNotita);
+  ultimaNotita = n;
+  frasco.classList.remove('agita'); void frasco.offsetWidth; frasco.classList.add('agita');
+  setTimeout(function(){
+    var zona = $('papelito-zona');
+    zona.innerHTML = '';
+    var pa = document.createElement('div'); pa.className = 'papelito'; pa.textContent = FRASCO[n];
+    zona.appendChild(pa);
+    $('frasco-pista').textContent = 'Toca otra vez para sacar otra';
+  }, reducido ? 0 : 450);
+});
+
+/* =========================================================
+   SOBRE Y CARTA FINAL
+   ========================================================= */
+var sobre = $('sobre'), carta = $('carta'), cartaEscrita = false;
+function escribirCarta(){
+  carta.innerHTML = '';
+  var para = document.createElement('p'); para.className = 'carta-para'; para.textContent = 'Para ' + CARTA.para + ',';
+  carta.appendChild(para);
+  var palabras = [];
+  CARTA.parrafos.forEach(function(txt){
+    var p = document.createElement('p'); p.className = 'c';
+    txt.split(/\s+/).forEach(function(w, i, arr){
+      var sp = document.createElement('span'); sp.className = 'w'; sp.textContent = w;
+      p.appendChild(sp); palabras.push(sp);
+      if (i < arr.length - 1) p.appendChild(document.createTextNode(' '));
+    });
+    carta.appendChild(p);
+  });
+  if (CARTA.firma){
+    var f = document.createElement('p'); f.className = 'carta-firma w'; f.textContent = CARTA.firma;
+    carta.appendChild(f); palabras.push(f);
+  }
+  /* las palabras van apareciendo, como si se escribieran; si toca la carta se muestra todo */
+  var paso = Math.min(110, 22000 / Math.max(palabras.length, 1));
+  var timers = [];
+  palabras.forEach(function(w, i){
+    timers.push(setTimeout(function(){ w.classList.add('on'); }, reducido ? 0 : 400 + i * paso));
+  });
+  carta.addEventListener('click', function(){ timers.forEach(clearTimeout); palabras.forEach(function(w){ w.classList.add('on'); }); }, { once: true });
+}
+sobre.addEventListener('click', function(){
+  if (cartaEscrita) return;
+  cartaEscrita = true;
+  sobre.classList.add('abierto');
+  sobre.setAttribute('aria-label', 'Sobre abierto');
+  $('sobre-pista').textContent = '';
+  setTimeout(function(){
+    carta.hidden = false; escribirCarta(); lluviaExtra();
+    carta.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'start' });
+  }, reducido ? 0 : 1300);
+});
+
+})();
+</script>
+</body>
+</html>
